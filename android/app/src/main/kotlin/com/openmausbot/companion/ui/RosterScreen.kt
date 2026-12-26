@@ -26,19 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +65,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.HorizontalDivider
+import com.openmausbot.companion.ui.kit.Lucide
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.Bot
 import com.openmausbot.companion.core.Chat
@@ -672,13 +663,13 @@ private fun RosterHeader(name: String?, status: Session.Status, onSettings: () -
         // Routines on a calendar, a tap from Home rather than buried in
         // Settings (MOCA-191).
         ChromeButton(
-            icon = Icons.Filled.DateRange,
+            icon = Lucide.Calendar,
             contentDescription = stringResource(R.string.mobile_calendar_open),
             onClick = onCalendar,
             modifier = Modifier.testTag("open-calendar"),
         )
         ChromeButton(
-            icon = Icons.Filled.Settings,
+            icon = Lucide.Settings,
             contentDescription = stringResource(R.string.mobile_settings_c7f73bb5),
             onClick = onSettings,
         )
@@ -701,10 +692,10 @@ private fun CompactGroupsTitle(title: String, onCreate: (() -> Unit)?, spacing: 
         if (onCreate != null) {
             TouchTarget(onClick = onCreate, contentDescription = stringResource(R.string.mobile_new_group_f9850c0b), modifier = Modifier.padding(end = 4.dp)) {
                 Icon(
-                    imageVector = Icons.Filled.Add,
+                    imageVector = Lucide.Plus,
                     contentDescription = null,
                     tint = secondaryTint,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }
@@ -715,10 +706,9 @@ private fun CompactGroupsTitle(title: String, onCreate: (() -> Unit)?, spacing: 
 @Composable
 private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = RosterLayout.sectionLabel(text),
+        text = text,
         fontSize = 13.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.4.sp,
+        fontWeight = FontWeight.Medium,
         color = secondaryTint,
         modifier = modifier.padding(horizontal = 20.dp),
     )
@@ -802,7 +792,7 @@ private fun GroupTile(room: Room, members: List<Bot>, onClick: () -> Unit) {
                     .size(14.dp)
                     .background(MaterialTheme.colorScheme.surface, CircleShape)
                     .padding(2.dp)
-                    .background(BubbleColor.mine, CircleShape),
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
             )
         }
     }
@@ -828,7 +818,7 @@ private fun NewGroupTile(onClick: () -> Unit) {
                 },
         )
         Icon(
-            imageVector = Icons.Filled.Add,
+            imageVector = Lucide.Plus,
             contentDescription = null,
             tint = secondaryTint,
             modifier = Modifier.size(24.dp),
@@ -904,7 +894,7 @@ private fun ChatRow(
         ) {
             ChatAvatar(
                 chat = chat,
-                size = 52.dp,
+                size = 48.dp,
                 state = face,
                 modifier = Modifier.padding(top = 12.dp),
             )
@@ -925,8 +915,8 @@ private fun ChatRow(
                         ) {
                             Text(
                                 text = chat.name,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Medium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false),
@@ -955,15 +945,9 @@ private fun ChatRow(
                                 now,
                                 locale = Locale.getDefault(),
                             ),
-                            fontSize = 15.sp,
+                            fontSize = 13.sp,
                             color = secondaryTint,
                             maxLines = 1,
-                        )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = secondaryTint.copy(alpha = 0.5f),
-                            modifier = Modifier.size(16.dp),
                         )
                     }
 
@@ -974,7 +958,7 @@ private fun ChatRow(
                         // One line for every bot, so the rows keep one rhythm.
                         Text(
                             text = summary.preview.ifEmpty { " " },
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             color = secondaryTint,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1000,7 +984,7 @@ private fun ChatRow(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Notifications,
+                                imageVector = Lucide.Bell,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(12.dp),
@@ -1065,21 +1049,21 @@ private fun RosterBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Search,
+                    imageVector = Lucide.Search,
                     contentDescription = null,
                     tint = secondaryTint,
                     modifier = Modifier.size(18.dp),
                 )
                 Box(modifier = Modifier.weight(1f)) {
                     if (bar.query.isEmpty()) {
-                        Text(stringResource(R.string.mobile_search_threads_006299d3), fontSize = 17.sp, color = secondaryTint)
+                        Text(stringResource(R.string.mobile_search_threads_006299d3), fontSize = 16.sp, color = secondaryTint)
                     }
                     BasicTextField(
                         value = bar.query,
                         onValueChange = { onBar(bar.typed(it)) },
                         singleLine = true,
                         textStyle = LocalTextStyle.current.copy(
-                            fontSize = 17.sp,
+                            fontSize = 16.sp,
                             color = MaterialTheme.colorScheme.onSurface,
                         ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
@@ -1092,7 +1076,7 @@ private fun RosterBottomBar(
                 if (bar.query.isNotEmpty()) {
                     TouchTarget(onClick = { onBar(bar.clearQuery()) }, size = 24.dp) {
                         Icon(
-                            imageVector = Icons.Filled.Close,
+                            imageVector = Lucide.X,
                             contentDescription = stringResource(R.string.mobile_clear_search_67300d0f),
                             tint = secondaryTint,
                             modifier = Modifier.size(20.dp),
@@ -1110,7 +1094,7 @@ private fun RosterBottomBar(
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.mobile_cancel_77dfd213), fontSize = 17.sp)
+                Text(stringResource(R.string.mobile_cancel_77dfd213), fontSize = 15.sp, fontWeight = FontWeight.Medium)
             }
         } else {
             UpdatesBar(
@@ -1119,13 +1103,13 @@ private fun RosterBottomBar(
                 modifier = Modifier.weight(1f),
             )
             ChromeButton(
-                icon = Icons.Filled.Search,
+                icon = Lucide.Search,
                 contentDescription = stringResource(R.string.mobile_search_bce06414),
                 onClick = onOpenSearch,
                 size = MIN_TOUCH_TARGET,
             )
             ChromeButton(
-                icon = Icons.Filled.Add,
+                icon = Lucide.Plus,
                 contentDescription = stringResource(R.string.mobile_organize_bots_into_a_section_9293c5af),
                 onClick = onCreateSection,
                 enabled = canCreateSection,
@@ -1135,7 +1119,7 @@ private fun RosterBottomBar(
             // tile in the groups strip wears a plus because gathering existing
             // bots into a room is the other thing — two glyphs, two actions.
             ChromeButton(
-                icon = Icons.Filled.Create,
+                icon = Lucide.SquarePen,
                 contentDescription = stringResource(R.string.mobile_new_bot_66d3c052),
                 onClick = onCreateBot,
                 enabled = canCreateBot,
@@ -1145,7 +1129,7 @@ private fun RosterBottomBar(
     }
 }
 
-private val BAR_HEIGHT = 52.dp
+private val BAR_HEIGHT = 48.dp
 
 @Composable
 private fun SearchHitRow(hit: SearchHit, onClick: () -> Unit) {
@@ -1163,7 +1147,7 @@ private fun SearchHitRow(hit: SearchHit, onClick: () -> Unit) {
             // A person for what you said, the Maus mark for what a bot said —
             // iOS makes the same split with person.fill and a speech bubble.
             painter = if (SearchHitRole.isFromUser(hit.role)) {
-                rememberVectorPainter(Icons.Filled.Person)
+                rememberVectorPainter(Lucide.User)
             } else {
                 painterResource(R.drawable.ic_maus_mark)
             },

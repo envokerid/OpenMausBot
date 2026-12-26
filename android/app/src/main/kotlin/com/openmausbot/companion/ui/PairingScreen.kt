@@ -7,27 +7,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,12 +29,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.OutlinedButton
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.core.CompanionEndpoint
 import com.openmausbot.companion.core.Connection
 import com.openmausbot.companion.core.PairingInvite
@@ -57,6 +51,8 @@ import com.openmausbot.companion.discovery.DiscoveryState
 import com.openmausbot.companion.discovery.toConnection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.openmausbot.companion.ui.kit.GroupTitle
+import com.openmausbot.companion.ui.kit.Card
 
 /**
  * Pairing: scan the computer's QR, confirm its identity, and connect — the port
@@ -426,9 +422,9 @@ private fun OtherWaysSection(
                 )
                 Icon(
                     imageVector = if (expanded) {
-                        Icons.Filled.KeyboardArrowUp
+                        Lucide.ChevronUp
                     } else {
-                        Icons.Filled.KeyboardArrowDown
+                        Lucide.ChevronDown
                     },
                     contentDescription = null,
                 )
@@ -592,10 +588,9 @@ private fun CodeSection(
         // same question whether the credential came from a QR code or the six
         // digits are about to be typed.
         Text(confirmation.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.mobile_address_d70f93df), color = secondaryTint, fontSize = 15.sp)
-            Spacer(Modifier.weight(1f))
-            Text(confirmation.address, fontSize = 15.sp, fontFamily = FontFamily.Monospace)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.mobile_address_d70f93df), color = secondaryTint, fontSize = 13.sp)
+            Text(confirmation.address, fontSize = 15.sp, fontFamily = GeistMono)
         }
         if (confirmation.otherAddresses > 0) {
             Text(
@@ -627,7 +622,7 @@ private fun CodeSection(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                     textStyle = MaterialTheme.typography.headlineSmall.copy(
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = GeistMono,
                         textAlign = TextAlign.Center,
                     ),
                     modifier = Modifier.fillMaxWidth(),
@@ -676,15 +671,13 @@ private fun CodeSection(
 
 @Composable
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = title.uppercase(),
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = secondaryTint,
-        )
-        HorizontalDivider()
-        Spacer(Modifier.height(2.dp))
-        content()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        GroupTitle(title, Modifier.padding(horizontal = 16.dp))
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { content() }
+        }
     }
 }

@@ -27,13 +27,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +54,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.FilterChip
+import com.openmausbot.companion.ui.kit.OutlinedButton
+import com.openmausbot.companion.ui.kit.OutlinedTextField
 import com.openmausbot.companion.core.APIError
 import com.openmausbot.companion.core.BrowserFrame
 import com.openmausbot.companion.core.BrowserFrameAcks
@@ -238,7 +238,7 @@ fun BrowserControlScreen(botId: String, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextField(
+            OutlinedTextField(
                 value = address,
                 onValueChange = { address = it },
                 singleLine = true,
@@ -365,7 +365,7 @@ fun BrowserControlScreen(botId: String, onBack: () -> Unit) {
         }
 
         if (driving) {
-            TextField(
+            OutlinedTextField(
                 value = typed,
                 onValueChange = { value ->
                     // Committed text leaves as `char`. Deletion cannot arrive

@@ -16,15 +16,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,6 +45,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.HorizontalDivider
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.Bot
 import com.openmausbot.companion.core.Chat
@@ -126,7 +123,7 @@ internal fun RoutineCalendarScreen(onBack: () -> Unit, onOpenChat: (Chat) -> Uni
                 }
             }
             ChromeButton(
-                icon = Icons.Filled.Add,
+                icon = Lucide.Plus,
                 contentDescription = stringResource(R.string.mobile_new_routine_32809dc6),
                 onClick = { editor = RoutineEditorTarget.new() },
                 size = 36.dp,
@@ -151,7 +148,7 @@ internal fun RoutineCalendarScreen(onBack: () -> Unit, onOpenChat: (Chat) -> Uni
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TouchTarget(onClick = { shiftWeek(-1) }, contentDescription = stringResource(R.string.mobile_calendar_previous_week)) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+                Icon(Lucide.ChevronLeft, contentDescription = null)
             }
             week.forEachIndexed { index, day ->
                 DayCell(
@@ -165,7 +162,7 @@ internal fun RoutineCalendarScreen(onBack: () -> Unit, onOpenChat: (Chat) -> Uni
                 )
             }
             TouchTarget(onClick = { shiftWeek(1) }, contentDescription = stringResource(R.string.mobile_calendar_next_week)) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                Icon(Lucide.ChevronRight, contentDescription = null)
             }
         }
         HorizontalDivider()
@@ -245,7 +242,7 @@ private fun DayCell(
         Text(day.dayOfWeek.getDisplayName(TextStyle.NARROW, locale), fontSize = 12.sp, color = secondaryTint)
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(36.dp)
                 .background(
                     when {
                         isSelected && isToday -> accent

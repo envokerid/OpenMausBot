@@ -9,12 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.audio.LiveCallPhase
 import com.openmausbot.companion.core.ChatTarget
 import kotlinx.coroutines.delay
@@ -54,7 +52,7 @@ fun LiveCallBanner(title: String, onOpen: () -> Unit, onHangUp: (() -> Unit)?, m
             .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(imageVector = Icons.Filled.Call, contentDescription = null, tint = LIVE_GREEN, modifier = Modifier.size(16.dp))
+        Icon(imageVector = Lucide.Phone, contentDescription = null, tint = LIVE_GREEN, modifier = Modifier.size(16.dp))
         Text(
             text = localizedMobileCopy(title),
             fontSize = 14.sp,
@@ -66,7 +64,7 @@ fun LiveCallBanner(title: String, onOpen: () -> Unit, onHangUp: (() -> Unit)?, m
                 .padding(start = 8.dp),
         )
         if (onHangUp != null) {
-            TextButton(onClick = onHangUp) { Text(localizedMobileCopy("Hang up"), color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onHangUp, destructive = true) { Text(localizedMobileCopy("Hang up")) }
         } else {
             // The button's height, so the strip keeps its size while it says "Hanging up…".
             Spacer(Modifier.height(40.dp))

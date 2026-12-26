@@ -4,7 +4,6 @@ import androidx.compose.ui.res.stringResource
 
 import android.view.KeyCharacterMap
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
@@ -46,22 +45,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -106,13 +93,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.audio.MicrophoneAccess
 import com.openmausbot.companion.core.ActivityDetail
@@ -148,6 +137,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
 
 /**
  * One conversation: the transcript, the approval cards, and the composer — the
@@ -1304,15 +1295,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedKeyed(
 }
 
 // The strip the top controls sit on, and the air the transcript needs below the
-// face before its first row: the strip and its fade, which the 60 dp face (at
-// 2 dp from the top) ends inside.
+// face before its first row: the strip and its fade.
 private val HEADER_BAR = 56.dp
 private val HEADER_SCRIM_FADE = 24.dp
 private val HEADER_CLEARANCE = HEADER_BAR + HEADER_SCRIM_FADE
 
 // The face in the middle of the strip, the air kept beside it, and the parts of
 // the Threads chip around its word.
-private val HEADER_FACE = 60.dp
+private val HEADER_FACE = 48.dp
 private val HEADER_FACE_AIR = 4.dp
 private val HEADER_PADDING = 12.dp
 private val HEADER_GAP = 8.dp
@@ -1395,7 +1385,7 @@ private fun ChatHeader(
             if (chat is Chat.BotChat && showCall) {
                 Spacer(Modifier.width(8.dp))
                 ChromeButton(
-                    icon = Icons.Filled.Call,
+                    icon = Lucide.Phone,
                     contentDescription = stringResource(R.string.mobile_chat_call_bot, chat.name),
                     onClick = onCall,
                 )
@@ -1427,7 +1417,7 @@ private fun ChatHeader(
             state = face,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 2.dp)
+                .padding(top = 4.dp)
                 .then(
                     when (chat) {
                         is Chat.BotChat -> Modifier
@@ -1463,7 +1453,7 @@ private fun BackPill(unreadElsewhere: Int, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            imageVector = Lucide.ArrowLeft,
             contentDescription = stringResource(R.string.mobile_back_b52b36b7),
             modifier = Modifier.size(20.dp),
         )
@@ -1493,7 +1483,7 @@ private fun ThreadsChip(threadTitle: String, word: String?, style: TextStyle, on
     val description = stringResource(R.string.mobile_a11y_threads_current, threadTitle)
     if (word == null) {
         ChromeButton(
-            icon = Icons.AutoMirrored.Filled.List,
+            icon = Lucide.MessagesSquare,
             contentDescription = description,
             onClick = onOpen,
             modifier = Modifier.testTag(THREADS_CHIP_TAG),
@@ -1516,7 +1506,7 @@ private fun ThreadsChip(threadTitle: String, word: String?, style: TextStyle, on
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.List,
+            imageVector = Lucide.MessagesSquare,
             contentDescription = null,
             modifier = Modifier.size(THREADS_CHIP_GLYPH),
         )
@@ -1572,52 +1562,43 @@ private fun BoxScope.PlusSheet(
     ) {
         Column(
             modifier = Modifier
-                .chromeSheet()
-                .clip(RoundedCornerShape(PLUS_SHEET_RADIUS))
-                .padding(vertical = 10.dp),
+                .widthIn(max = PLUS_SHEET_WIDTH)
+                .shadow(12.dp, RoundedCornerShape(PLUS_SHEET_RADIUS))
+                .background(skinTokens.menu)
+                .border(0.5.dp, skinTokens.hairline, RoundedCornerShape(PLUS_SHEET_RADIUS))
+                .verticalScroll(rememberScrollState())
+                .padding(6.dp),
         ) {
             actions.forEach { action ->
-                val tint = if (action.destructive) {
+                val ink = if (action.destructive) {
                     MaterialTheme.colorScheme.error
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 }
-                val alpha = if (action.enabled) 1f else 0.45f
+                val glyph = if (action.destructive) ink else secondaryTint
+                val alpha = if (action.enabled) 1f else 0.4f
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 64.dp)
+                        .graphicsLayer { this.alpha = alpha }
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable(
                             enabled = action.enabled,
                             role = Role.Button,
                             onClick = { onAction(action.id) },
                         )
-                        .padding(horizontal = 18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        .heightIn(min = 52.dp)
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f * alpha),
-                                CircleShape,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ChatActionIcon(id = action.id, tint = tint.copy(alpha = alpha))
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = localizedChatActionTitle(action.id),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = tint.copy(alpha = alpha),
-                        )
+                    ChatActionIcon(id = action.id, tint = glyph)
+                    Column {
+                        Text(text = localizedChatActionTitle(action.id), fontSize = 15.sp, color = ink)
                         Text(
                             text = localizedChatActionSubtitle(action.id, chat),
-                            fontSize = 13.sp,
-                            color = secondaryTint.copy(alpha = alpha),
+                            fontSize = 12.sp,
+                            color = secondaryTint,
                         )
                     }
                 }
@@ -1656,7 +1637,9 @@ private fun localizedChatActionSubtitle(id: ChatActionId, chat: Chat): String = 
 }
 
 private const val PLUS_MILLIS = 280
-private val PLUS_SHEET_RADIUS = 28.dp
+private val PLUS_SHEET_RADIUS = 14.dp
+
+private val PLUS_SHEET_WIDTH = 300.dp
 
 /** The + becomes an ×. */
 private const val PLUS_TURN_DEGREES = 45f
@@ -1694,7 +1677,7 @@ private fun MentionPicker(choices: List<MentionChoice>, bots: List<Bot>, onPick:
                     BotAvatar(bot = bot, size = 26.dp, animated = false)
                 } else {
                     Icon(
-                        imageVector = Icons.Filled.Person,
+                        imageVector = Lucide.User,
                         contentDescription = null,
                         tint = secondaryTint,
                         modifier = Modifier
@@ -1765,24 +1748,24 @@ private fun ComposerStatusLine(text: String) {
  */
 @Composable
 private fun ChatActionIcon(id: ChatActionId, tint: Color) {
-    val modifier = Modifier.size(22.dp)
+    val modifier = Modifier.size(18.dp)
     when (id) {
         ChatActionId.PHOTOS ->
             Icon(painterResource(R.drawable.ic_photo), null, tint = tint, modifier = modifier)
         ChatActionId.FILES ->
             Icon(painterResource(R.drawable.ic_attach_file), null, tint = tint, modifier = modifier)
         ChatActionId.NEW_TASK ->
-            Icon(Icons.Filled.Add, null, tint = tint, modifier = modifier)
+            Icon(Lucide.Plus, null, tint = tint, modifier = modifier)
         ChatActionId.TASKS ->
-            Icon(Icons.AutoMirrored.Filled.List, null, tint = tint, modifier = modifier)
+            Icon(Lucide.MessagesSquare, null, tint = tint, modifier = modifier)
         ChatActionId.WATCH_COMPUTER ->
             Icon(painterResource(R.drawable.ic_display), null, tint = tint, modifier = modifier)
         ChatActionId.SETTINGS ->
-            Icon(Icons.Filled.Settings, null, tint = tint, modifier = modifier)
+            Icon(Lucide.Settings, null, tint = tint, modifier = modifier)
         ChatActionId.SHARE_MARKDOWN, ChatActionId.SHARE_JSON ->
-            Icon(Icons.Filled.Share, null, tint = tint, modifier = modifier)
+            Icon(Lucide.Share, null, tint = tint, modifier = modifier)
         ChatActionId.INTERRUPT ->
-            Icon(Icons.Filled.Close, null, tint = tint, modifier = modifier)
+            Icon(Lucide.X, null, tint = tint, modifier = modifier)
     }
 }
 
@@ -1860,7 +1843,7 @@ private fun Composer(
             Text(
                 text = dictationError,
                 fontSize = 13.sp,
-                color = Color(0xFFFF9800),
+                color = skinTokens.warning,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
@@ -1876,24 +1859,24 @@ private fun Composer(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFFFF9800).copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                    .background(skinTokens.warning.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
                     .padding(horizontal = 12.dp, vertical = 9.dp)
                     .semantics(mergeDescendants = true) { },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Warning,
+                    imageVector = Lucide.TriangleAlert,
                     contentDescription = null,
-                    tint = Color(0xFFFF9800),
+                    tint = skinTokens.warning,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(text = localizedMobileCopy(attachmentError), fontSize = 13.sp, modifier = Modifier.weight(1f))
                 Text(
                     text = stringResource(R.string.mobile_dismiss_70afe9ef),
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium,
+                    color = skinTokens.accentText,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable(role = Role.Button, onClick = onDismissError)
@@ -1968,7 +1951,7 @@ private fun Composer(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Add,
+                        imageVector = Lucide.Plus,
                         contentDescription = null,
                         tint = if (plusOpen) {
                             MaterialTheme.colorScheme.surface
@@ -2010,9 +1993,9 @@ private fun Composer(
                 ) {
                     Text(
                         text = "/",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = GeistMono,
                         color = if (accessory == ComposerAccessory.HUD) {
                             MaterialTheme.colorScheme.onSurface
                         } else {
@@ -2036,7 +2019,7 @@ private fun Composer(
                                 listening = dictationListening,
                                 questionAsker = questionAsker,
                             )),
-                            fontSize = 17.sp,
+                            fontSize = 16.sp,
                             color = secondaryTint,
                         )
                     }
@@ -2051,7 +2034,7 @@ private fun Composer(
                         readOnly = dictationLocked,
                         maxLines = 5,
                         textStyle = LocalTextStyle.current.copy(
-                            fontSize = 17.sp,
+                            fontSize = 16.sp,
                             color = MaterialTheme.colorScheme.onSurface,
                         ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
@@ -2113,9 +2096,9 @@ private fun Composer(
                             .size(32.dp)
                             .background(
                                 if (dictationListening) {
-                                    Color.Red.copy(alpha = 0.2f)
+                                    MaterialTheme.colorScheme.error.copy(alpha = 0.2f)
                                 } else {
-                                    secondaryTint.copy(alpha = 0.12f)
+                                    Color.Transparent
                                 },
                                 CircleShape,
                             ),
@@ -2124,8 +2107,8 @@ private fun Composer(
                         Icon(
                             painter = painterResource(R.drawable.ic_mic),
                             contentDescription = null,
-                            tint = if (dictationListening) Color.Red else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(16.dp),
+                            tint = if (dictationListening) MaterialTheme.colorScheme.error else secondaryTint,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -2135,18 +2118,18 @@ private fun Composer(
                         modifier = Modifier
                             .size(32.dp)
                             .background(
-                                if (canSend) BubbleColor.mine else secondaryTint.copy(alpha = 0.18f),
+                                if (canSend) skinTokens.primaryFill else MaterialTheme.colorScheme.surfaceContainerHighest,
                                 CircleShape,
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            imageVector = Lucide.ArrowUp,
                             contentDescription = stringResource(
                                 if (questionAsker != null) R.string.mobile_submit_answer_bf80bc31 else R.string.mobile_send_9bc2575c,
                             ),
-                            tint = if (canSend) BubbleColor.mineText else secondaryTint,
-                            modifier = Modifier.size(16.dp),
+                            tint = if (canSend) skinTokens.primaryInk else skinTokens.tertiaryInk,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }

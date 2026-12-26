@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -28,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.BotOverview
 import kotlinx.coroutines.launch
@@ -91,7 +90,6 @@ fun BotOverviewScreen(botId: String, onBack: () -> Unit) {
             HeaderBackButton(onBack)
             Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         }
-        HorizontalDivider()
 
         PullToRefreshBox(
             isRefreshing = refreshing,

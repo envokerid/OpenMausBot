@@ -17,29 +17,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -64,6 +49,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.DropdownMenuItem
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.ModalBottomSheet
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.SegmentedButton
+import com.openmausbot.companion.ui.kit.Switch
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.avatar.AvatarImagePicker
 import com.openmausbot.companion.avatar.AvatarImageRules
@@ -83,6 +76,15 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.CARD_SHAPE
+import com.openmausbot.companion.ui.kit.GroupNote
+import com.openmausbot.companion.ui.kit.GroupTitle
+import com.openmausbot.companion.ui.kit.MenuChevron
 
 /**
  * The paired-safe subset of bot settings — the port of
@@ -236,7 +238,7 @@ internal fun AgentProfileSheet(bot: Bot, onDismiss: () -> Unit, onOpenOverview: 
                 FormSection(header = null) {
                     ActionRow(
                         text = "What this bot does",
-                        icon = Icons.Filled.Info,
+                        icon = Lucide.Info,
                         onClick = { onOpenOverview(bot.id) },
                     )
                 }
@@ -286,7 +288,7 @@ internal fun AgentProfileSheet(bot: Bot, onDismiss: () -> Unit, onOpenOverview: 
                             CircularProgressIndicator(modifier = Modifier.size(20.dp))
                         }
                     } else if (instanceChoices.isEmpty()) {
-                        IconNote(text = ModelRules.NONE_AVAILABLE, icon = Icons.Filled.Warning)
+                        IconNote(text = ModelRules.NONE_AVAILABLE, icon = Lucide.TriangleAlert)
                     } else {
                         val providerRows = buildList {
                             if (ModelRules.providerMissing(instances, selectedInstanceId)) {
@@ -343,11 +345,11 @@ internal fun AgentProfileSheet(bot: Bot, onDismiss: () -> Unit, onOpenOverview: 
                             )
                         }
                         ModelRules.note(currentTask?.busy, selectedInstance)?.let { note ->
-                            IconNote(text = note, icon = Icons.Filled.Info)
+                            IconNote(text = note, icon = Lucide.Info)
                         }
                         ActionRow(
                             text = "Apply model",
-                            icon = Icons.Filled.Check,
+                            icon = Lucide.Check,
                             enabled = !busy && currentTask != null && ModelRules.canApply(
                                 loaded = modelsLoaded,
                                 botBusy = currentTask?.busy,
@@ -381,7 +383,7 @@ internal fun AgentProfileSheet(bot: Bot, onDismiss: () -> Unit, onOpenOverview: 
                     ) {
                         BotAvatar(
                             bot = current,
-                            size = 112.dp,
+                            size = 96.dp,
                             state = MausState.HAPPY,
                             contentDescription = stringResource(R.string.mobile_current_name_avatar_de638954, current.name),
                         )
@@ -406,7 +408,7 @@ internal fun AgentProfileSheet(bot: Bot, onDismiss: () -> Unit, onOpenOverview: 
 
                     ActionRow(
                         text = "Upload image",
-                        icon = Icons.Filled.AddCircle,
+                        icon = Lucide.CirclePlus,
                         enabled = !busy,
                         onClick = { pickImage.launch(AvatarImagePicker.request()) },
                     )
@@ -414,7 +416,7 @@ internal fun AgentProfileSheet(bot: Bot, onDismiss: () -> Unit, onOpenOverview: 
                     if (current.avatarUrl != null) {
                         ActionRow(
                             text = "Use mascot",
-                            icon = Icons.Filled.Delete,
+                            icon = Lucide.Trash,
                             enabled = !busy,
                             destructive = true,
                             onClick = {
@@ -608,16 +610,15 @@ internal fun AgentProfileSheet(bot: Bot, onDismiss: () -> Unit, onOpenOverview: 
                         },
                     )
                     if (liveCall.holdsMedia) {
-                        IconNote(text = LiveCallRules.PREVIEW_DURING_CALL, icon = Icons.Filled.Info)
+                        IconNote(text = LiveCallRules.PREVIEW_DURING_CALL, icon = Lucide.Info)
                     }
                     ProfileRules.pickAVoiceHint(config, form.voice)?.let { hint ->
-                        IconNote(text = hint, icon = Icons.Filled.Info)
+                        IconNote(text = hint, icon = Lucide.Info)
                     }
                 }
 
-                FormSection(header = null) {
-                    ActionRow(
-                        text = "Save profile changes",
+                    Button(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = MIN_TOUCH_TARGET),
                         enabled = ProfileRules.canSave(form, busy),
                         onClick = {
                             scope.launch {
@@ -633,8 +634,9 @@ internal fun AgentProfileSheet(bot: Bot, onDismiss: () -> Unit, onOpenOverview: 
                                 busy = false
                             }
                         },
-                    )
-                }
+                    ) {
+                        Text(localizedMobileCopy("Save profile changes"))
+                    }
             }
 
             if (busy) {
@@ -672,12 +674,16 @@ internal fun ChoicePicker(
             readOnly = true,
             enabled = enabled,
             label = { Text(localizedMobileCopy(label)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            trailingIcon = { MenuChevron(expanded) },
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth(),
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            border = BorderStroke(0.5.dp, skinTokens.hairline),
+        ) {
             choices.forEach { choice ->
                 DropdownMenuItem(
                     text = {
@@ -737,10 +743,6 @@ internal fun VoiceSection(
     }
 }
 
-/**
- * A SwiftUI `Form` section, as Material draws one: a quiet heading, a rule, the
- * rows, and the explanatory line underneath.
- */
 @Composable
 internal fun FormSection(
     header: String?,
@@ -748,20 +750,20 @@ internal fun FormSection(
     content: @Composable () -> Unit,
 ) {
     Column(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        header?.let {
-            Text(
-                text = localizedMobileCopy(it).uppercase(),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = secondaryTint,
-            )
-        }
-        HorizontalDivider()
-        content()
-        footer?.let { Text(text = localizedMobileCopy(it), fontSize = 13.sp, color = secondaryTint) }
+        header?.let { GroupTitle(localizedMobileCopy(it), Modifier.padding(horizontal = 16.dp)) }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CARD_SHAPE)
+                .background(skinTokens.menu)
+                .border(0.5.dp, skinTokens.edge, CARD_SHAPE)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) { content() }
+        footer?.let { GroupNote(localizedMobileCopy(it)) }
     }
 }
 
@@ -775,11 +777,12 @@ internal fun ActionRow(
     painter: Int? = null,
     onClick: () -> Unit,
 ) {
-    val tint = when {
-        !enabled -> secondaryTint.copy(alpha = 0.5f)
+    val ink = when {
+        !enabled -> skinTokens.tertiaryInk.copy(alpha = 0.6f)
         destructive -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurface
     }
+    val glyph = if (enabled && !destructive) secondaryTint else ink
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -789,20 +792,15 @@ internal fun ActionRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when {
-            icon != null -> Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(20.dp),
-            )
+            icon != null -> Icon(icon, contentDescription = null, tint = glyph, modifier = Modifier.size(18.dp))
             painter != null -> Icon(
                 painter = painterResource(painter),
                 contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(20.dp),
+                tint = glyph,
+                modifier = Modifier.size(18.dp),
             )
         }
-        Text(text = localizedMobileCopy(text), fontSize = 15.sp, color = tint)
+        Text(text = localizedMobileCopy(text), fontSize = 15.sp, color = ink)
     }
 }
 

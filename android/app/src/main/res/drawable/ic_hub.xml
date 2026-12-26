@@ -1,25 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  A center node with three others around it, for what an agent can reach. Drawn
-  here rather than pulled from `material-icons-extended`: the core icon set has
-  no such glyph, and the extended artifact is thousands of vectors for a
-  handful of uses.
--->
+<!-- Lucide "blocks". ISC License, Copyright (c) Lucide Contributors 2022; portions Copyright (c) Cole Bemis (Feather, MIT). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="?attr/colorControlNormal">
+    android:viewportHeight="24">
     <path
-        android:strokeColor="@android:color/white"
-        android:strokeWidth="1.5"
+        android:pathData="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"
+        android:strokeColor="#FF000000"
         android:strokeLineCap="round"
-        android:pathData="M12,11 L4.5,5.5 M12,11 L4.5,16.5 M12,11 L19.5,11" />
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M12,9 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0
-                           M4.5,3.5 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0
-                           M4.5,14.5 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0
-                           M19.5,9 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+        android:pathData="M15 2h6a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1z"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
 </vector>

@@ -395,6 +395,7 @@ class RosterScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w280dp-h720dp-mdpi")
     fun `the role gives way before the name`() {
         mount()
         // room for both: the role stays
@@ -447,7 +448,7 @@ class RosterScreenTest {
         compose.onNodeWithText("No bots yet").assertDoesNotExist()
 
         compose.runOnIdle { scene.environment.chatPreferences.setRosterDensity(RosterDensity.COMFORTABLE) }
-        compose.onAllNodesWithText("GROUPS").onFirst().assertIsDisplayed()
+        compose.onAllNodesWithText("Groups").onFirst().assertIsDisplayed()
         compose.onNodeWithText("No bots yet").assertDoesNotExist()
     }
 
@@ -456,7 +457,7 @@ class RosterScreenTest {
         mount()
         compose.onAllNodesWithContentDescription("Settings").onFirst().performClick()
         compose.onNodeWithText("List density").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Change list density").performScrollTo().performClick()
+            .assert(hasClickLabel("Change list density")).performClick()
         compose.onNode(hasText("Compact") and isSelectable()).assertIsSelected()
         compose.onNode(hasText("Comfortable") and isSelectable()).performClick()
 
@@ -500,7 +501,7 @@ class RosterScreenTest {
             compose.waitForIdle()
             list().performScrollToIndex(0)
             val header = compose.onNodeWithTag("roster-header").getBoundsInRoot()
-            val firstTitle = compose.onNodeWithText("NEEDS ATTENTION").getBoundsInRoot()
+            val firstTitle = compose.onNodeWithText("Needs attention").getBoundsInRoot()
             assertTrue(firstTitle.top >= header.bottom, "$density: the first title starts under the header")
 
             toEnd()
@@ -542,7 +543,7 @@ class RosterScreenTest {
      * stays off.
      */
     @Test
-    @Config(qualifiers = "w320dp-h720dp-mdpi")
+    @Config(qualifiers = "w280dp-h720dp-mdpi")
     fun `on a narrow phone at twice the text size a two-word name breaks between its words`() {
         mount(fontScale = 2f)
         reveal("chat-row.${RosterFixture.TWO_WORDS}")
@@ -581,6 +582,10 @@ class RosterScreenTest {
     private fun stamp(threadId: String): String {
         val at = scene.session.state.value.visibleTranscript(threadId).last().at
         return RelativeStamp.list(at, System.currentTimeMillis())
+    }
+
+    private fun hasClickLabel(label: String) = SemanticsMatcher("click label $label") { node ->
+        node.config.getOrNull(SemanticsActions.OnClick)?.label == label
     }
 
     private fun customActions(vararg labels: String) = SemanticsMatcher("custom actions ${labels.toList()}") { node ->

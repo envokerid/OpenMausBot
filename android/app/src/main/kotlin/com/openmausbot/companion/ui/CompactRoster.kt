@@ -17,14 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +55,10 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.DropdownMenu
+import com.openmausbot.companion.ui.kit.DropdownMenuItem
+import com.openmausbot.companion.ui.kit.Lucide
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.Bot
 import com.openmausbot.companion.core.BotProject
@@ -327,7 +323,7 @@ private fun CompactBotLine(
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = { Text(NEW_THREAD) },
-                    leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    leadingIcon = { Icon(Lucide.Plus, contentDescription = null) },
                     enabled = !creating,
                     onClick = {
                         menuOpen = false
@@ -336,7 +332,7 @@ private fun CompactBotLine(
                 )
                 DropdownMenuItem(
                     text = { Text(MANAGE_THREADS) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+                    leadingIcon = { Icon(Lucide.MessagesSquare, contentDescription = null) },
                     onClick = {
                         menuOpen = false
                         onManage()
@@ -359,8 +355,8 @@ private fun BotName(bot: Bot, row: RosterBotRow, maxLines: Int) {
     ) {
         Text(
             text = if (maxLines > 1) bot.name.breakableAtHyphens() else bot.name,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
             style = if (maxLines > 1) wrapsBetweenWords() else LocalTextStyle.current,
@@ -377,7 +373,7 @@ private fun BotName(bot: Bot, row: RosterBotRow, maxLines: Int) {
 private fun Separator() {
     Text(
         text = "·",
-        fontSize = 15.sp,
+        fontSize = 13.sp,
         color = secondaryTint,
         modifier = Modifier.clearAndSetSemantics {},
     )
@@ -388,7 +384,7 @@ private fun Separator() {
 private fun RoleText(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
-        fontSize = 15.sp,
+        fontSize = 13.sp,
         color = secondaryTint,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -460,14 +456,14 @@ private fun ThreadControl(bot: Bot, count: Int, listed: Boolean, enabled: Boolea
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (listed) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = if (listed) Lucide.ChevronDown else Lucide.ChevronRight,
             contentDescription = null,
             tint = secondaryTint,
             modifier = Modifier.size(glyph(16.sp)),
         )
         Text(
             text = count.toString(),
-            fontSize = 15.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             color = secondaryTint,
         )
@@ -570,8 +566,8 @@ private fun CompactThreadLine(task: BotTask, now: Long, queued: Boolean, color: 
         ) {
             Text(
                 text = if (lines > 1) task.displayTitle.breakableAtHyphens() else task.displayTitle,
-                fontSize = 15.sp,
-                fontWeight = if (task.unread == true) FontWeight.SemiBold else FontWeight.Normal,
+                fontSize = 14.sp,
+                fontWeight = if (task.unread == true) FontWeight.Medium else FontWeight.Normal,
                 color = if (dimmed) secondaryTint else MaterialTheme.colorScheme.onSurface,
                 maxLines = lines,
                 overflow = TextOverflow.Ellipsis,
@@ -666,7 +662,12 @@ private fun FolderLine(folder: BotProject, key: String, open: Boolean, enabled: 
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(folder.emoji?.takeIf { it.isNotBlank() } ?: "📁", fontSize = 13.sp)
+        val emoji = folder.emoji?.takeIf { it.isNotBlank() }
+        if (emoji != null) {
+            Text(emoji, fontSize = 13.sp)
+        } else {
+            Icon(Lucide.Folder, contentDescription = null, tint = secondaryTint, modifier = Modifier.size(glyph(15.sp)))
+        }
         Text(
             text = folder.name,
             fontSize = 13.sp,
@@ -677,7 +678,7 @@ private fun FolderLine(folder: BotProject, key: String, open: Boolean, enabled: 
             modifier = Modifier.weight(1f, fill = false),
         )
         Icon(
-            imageVector = if (open) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = if (open) Lucide.ChevronDown else Lucide.ChevronRight,
             contentDescription = null,
             tint = secondaryTint,
             modifier = Modifier.size(glyph(14.sp)),
@@ -710,7 +711,6 @@ private fun UnfiledLabel(bot: Bot) {
 /** The end of an opened list: where a new thread with this bot starts. */
 @Composable
 private fun NewThreadLine(bot: Bot, creating: Boolean, onCreate: () -> Unit) {
-    val accent = MaterialTheme.colorScheme.primary
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -721,8 +721,8 @@ private fun NewThreadLine(bot: Bot, creating: Boolean, onCreate: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Add, contentDescription = null, tint = accent, modifier = Modifier.size(glyph(18.sp)))
-        Text(text = NEW_THREAD, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = accent)
+        Icon(Lucide.Plus, contentDescription = null, tint = secondaryTint, modifier = Modifier.size(glyph(16.sp)))
+        Text(text = NEW_THREAD, fontSize = 14.sp, color = secondaryTint)
         if (creating) Spinner(glyph(14.sp))
     }
 }
@@ -758,8 +758,8 @@ internal fun CompactRoomRow(
         val name: @Composable (Modifier, Int) -> Unit = { nameModifier, lines ->
             Text(
                 text = if (lines > 1) room.name.breakableAtHyphens() else room.name,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
                 maxLines = lines,
                 overflow = TextOverflow.Ellipsis,
                 style = if (lines > 1) wrapsBetweenWords() else LocalTextStyle.current,
@@ -857,7 +857,7 @@ private fun RowStatus(
         if (working) {
             Spinner(size, workingLabel)
         } else if (stamp.isNotEmpty()) {
-            Text(text = stamp, fontSize = 15.sp, color = secondaryTint, maxLines = 1)
+            Text(text = stamp, fontSize = 13.sp, color = secondaryTint, maxLines = 1)
         }
     }
 }

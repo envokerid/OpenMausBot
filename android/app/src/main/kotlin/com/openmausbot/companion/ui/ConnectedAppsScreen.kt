@@ -17,16 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +37,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.openmausbot.companion.ui.kit.AlertDialog
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.Card
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.core.ConnectedAppsRules
 import com.openmausbot.companion.core.ConnectorAccount
 import com.openmausbot.companion.core.ConnectorCard
@@ -143,7 +142,6 @@ fun ConnectedAppsScreen(onBack: () -> Unit) {
                 enabled = !refreshing,
             ) { Text(if (refreshing) stringResource(R.string.mobile_refreshing_96141178) else stringResource(R.string.mobile_refresh_56e3badc)) }
         }
-        HorizontalDivider()
 
         // The same gesture the roster uses for the same question (RosterScreen.kt:167),
         // and iOS's `.refreshable` (ConnectedAppsView.swift:89).

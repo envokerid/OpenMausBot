@@ -11,11 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.Lucide
 import com.openmausbot.companion.core.QueuedSend
 
 /**
@@ -100,7 +97,7 @@ fun QueuedSendRow(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        imageVector = Lucide.ArrowUp,
                         contentDescription = null,
                         modifier = Modifier.size(13.dp),
                     )
@@ -113,7 +110,7 @@ fun QueuedSendRow(
             }
         }
         Icon(
-            imageVector = Icons.Filled.Edit,
+            imageVector = Lucide.Pencil,
             contentDescription = stringResource(R.string.mobile_queued_edit),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
@@ -123,7 +120,7 @@ fun QueuedSendRow(
                 .size(16.dp),
         )
         Icon(
-            imageVector = Icons.Filled.Delete,
+            imageVector = Lucide.Trash,
             contentDescription = stringResource(R.string.mobile_delete_this_queued_message_4390e043),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier

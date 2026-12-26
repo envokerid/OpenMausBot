@@ -1,10 +1,12 @@
 package com.openmausbot.companion.ui
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * DELTA-06: the tailed bubble, pinned against `ios/App/SpeechBubble.swift`.
@@ -89,10 +91,22 @@ class SpeechBubbleTest {
     }
 
     @Test
-    fun `what you said is filled with the mascot palette's blue, not the system's`() {
-        // `BubbleColor.mine = MausPalette.color("blue")`, and `mineText = .white`.
-        assertEquals(0xFF377FE6.toInt(), BubbleColor.mine.toArgb())
-        assertEquals(0xFFFFFFFF.toInt(), BubbleColor.mineText.toArgb())
+    fun `what you said wears the chat's own colour`() {
+        val fills = MausPalette.names.map { BubbleColor.tint(it, page = Color.Black, isDark = true) }
+        assertEquals(fills.size, fills.toSet().size)
+    }
+
+    @Test
+    fun `your words read on every chat's colour in every skin`() {
+        for (skin in AppearanceSkin.entries) {
+            val page = Color(cssHexToArgb(skin.colors.app))
+            val ink = Color(cssHexToArgb(skin.colors.ink)).luminance()
+            for (color in MausPalette.names) {
+                val fill = BubbleColor.tint(color, page, skin.isDark).luminance()
+                val contrast = (maxOf(ink, fill) + 0.05f) / (minOf(ink, fill) + 0.05f)
+                assertTrue(contrast >= 4.5f, "$color on ${skin.label}: $contrast")
+            }
+        }
     }
 
     private companion object {

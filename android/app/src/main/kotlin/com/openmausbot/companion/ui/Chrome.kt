@@ -8,12 +8,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -30,32 +29,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.openmausbot.companion.ui.kit.Lucide
 
 /**
- * The one material the floating chrome is made of — where `ios/App/Glass.swift`
- * sits in the port, done the way Android does it.
- *
- * iOS floats its bars on real glass: Liquid Glass on iOS 26, `.ultraThinMaterial`
- * before that, both of which refract whatever scrolls beneath. Android has no
- * counterpart this app can use. The only backdrop blur the platform offers is
- * `RenderEffect`, which `androidx.compose.ui.graphics.BlurEffect` gates at
- * `SDK_INT >= 31`; this app starts at 26, so five API levels would get no chrome
- * at all. Blurring by hand instead — capturing the backdrop into a layer every
- * frame, over a roster of animated mascots — buys a look at the price of the
- * scroll, which is the wrong trade on a list.
- *
- * So the chrome is not translucent at all. It is what a Material app floats over
- * a list: an opaque `surfaceContainerHigh` tile with a real elevation shadow, in
- * the shape of the control. That reads as a native app rather than a transplanted
- * one, it is legible over any content by construction, it looks the same on API
- * 26 and on 37, and it costs nothing in the draw phase — `shadow` and `background`
- * both cache their outline against size, layout direction and shape.
+ * What floats over a list: an opaque tile a step lighter than the page, with a
+ * hairline and a soft shadow. Not blurred: the platform's backdrop blur starts at
+ * API 31 and this app at 26.
  */
 
 /** Below this, a control is hard to hit; Android asks for 48 dp either way. */
 internal val MIN_TOUCH_TARGET: Dp = 48.dp
 
-private val CHROME_ELEVATION: Dp = 3.dp
+private val CHROME_ELEVATION: Dp = 2.dp
 
 /** A capsule of chrome — pills and round buttons. */
 @Composable
@@ -71,6 +56,7 @@ internal fun Modifier.chromeSheet(cornerRadius: Dp = 28.dp, elevation: Dp = 6.dp
 internal fun Modifier.chrome(shape: Shape, elevation: Dp = CHROME_ELEVATION): Modifier = this
     .shadow(elevation, shape, clip = false)
     .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+    .border(0.5.dp, skinTokens.hairline, shape)
 
 /**
  * A round chrome button with one glyph — the shape of every action in the chrome
@@ -147,20 +133,19 @@ private fun ChromeButton(
 /**
  * Leaving a flat header — Settings and the screens it opens.
  *
- * The glyph keeps the 32 dp tile the header is drawn with; the target around it
- * is [MIN_TOUCH_TARGET], because a 32 dp target is one Android considers too
- * small to hit.
+ * The tile is 40 dp; the target around it is [MIN_TOUCH_TARGET].
  */
 @Composable
 internal fun HeaderBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     TouchTarget(onClick = onBack, modifier = modifier, contentDescription = stringResource(R.string.mobile_back_b52b36b7)) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            imageVector = Lucide.ArrowLeft,
             contentDescription = null,
             modifier = Modifier
-                .size(32.dp)
-                .background(secondaryTint.copy(alpha = 0.16f), CircleShape)
-                .padding(6.dp),
+                .size(40.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                .border(0.5.dp, skinTokens.hairline, CircleShape)
+                .padding(10.dp),
         )
     }
 }

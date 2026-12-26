@@ -12,11 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Lucide
 import com.openmausbot.companion.core.Bot
 import com.openmausbot.companion.core.BotTask
 import com.openmausbot.companion.core.Chat
@@ -112,14 +108,14 @@ internal fun BotThreadTree(
                     size = 48.dp,
                     contentDescription = stringResource(R.string.mobile_new_thread_with_bot_name_80fb4510, bot.name),
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, tint = secondaryTint)
+                    Icon(Lucide.Plus, contentDescription = null, tint = secondaryTint)
                 }
                 TouchTarget(
                     onClick = onManage,
                     size = 48.dp,
                     contentDescription = stringResource(R.string.mobile_manage_bot_name_s_threads_f3530e9f, bot.name),
                 ) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = null, tint = secondaryTint)
+                    Icon(Lucide.Ellipsis, contentDescription = null, tint = secondaryTint)
                 }
             }
         }
@@ -198,7 +194,7 @@ private fun ThreadLinks(
 @Composable
 private fun DisclosureIcon(expanded: Boolean) {
     Icon(
-        if (expanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        if (expanded) Lucide.ChevronDown else Lucide.ChevronRight,
         contentDescription = null,
         tint = secondaryTint,
         modifier = Modifier.size(16.dp),

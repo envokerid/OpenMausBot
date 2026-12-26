@@ -12,12 +12,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,6 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.openmausbot.companion.ui.kit.AlertDialog
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.core.Connection
 import com.openmausbot.companion.core.NotificationAuthorizationState
 import com.openmausbot.companion.core.NotificationOnboardingPolicy
@@ -42,6 +42,7 @@ import com.openmausbot.companion.core.OnboardingRoute
 import com.openmausbot.companion.core.OnboardingRouter
 import com.openmausbot.companion.core.Session
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
 
 /**
  * Which of the six worlds the app is in — the port of `RootView` in
@@ -202,7 +203,7 @@ fun CompanionRoot(
         // One place for system insets: the app draws edge to edge, and every
         // screen wants the same answer — keep content clear of the status bar,
         // the gesture bar, and the keyboard.
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     when (route) {

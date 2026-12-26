@@ -16,15 +16,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,13 +31,17 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.AlertDialog
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.RadioButton
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.ActivityDetail
 import com.openmausbot.companion.core.Connection
@@ -52,6 +49,23 @@ import com.openmausbot.companion.core.RosterDensity
 import com.openmausbot.companion.core.Session
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import com.openmausbot.companion.ui.kit.GroupNote
+import com.openmausbot.companion.ui.kit.GroupTitle
+import com.openmausbot.companion.ui.kit.RowGroup
+import com.openmausbot.companion.ui.kit.SettingRow
+import com.openmausbot.companion.ui.kit.Switch
+import com.openmausbot.companion.ui.kit.rowGround
 
 /**
  * What little the phone gets to configure — the port of
@@ -114,19 +128,18 @@ fun SettingsScreen(
             HeaderBackButton(onBack)
             Text(stringResource(R.string.mobile_settings_c7f73bb5), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }
-        HorizontalDivider()
 
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            SettingsSection(stringResource(R.string.mobile_computer_924645b3)) {
+            RowGroup(stringResource(R.string.mobile_computer_924645b3)) {
                 val bound = connection
                 if (bound != null) {
                     val address = SettingsPolicy.addressText(bound)
-                    SettingsRow(stringResource(R.string.mobile_settings_name), bound.name)
+                    SettingRow(stringResource(R.string.mobile_settings_name), value = bound.name)
                     AddressRow(
                         address = address,
                         expanded = showingFullAddress,
@@ -145,44 +158,69 @@ fun SettingsScreen(
                     )
                     // The stored address can simply go stale. Editing it here
                     // keeps the pairing and its token (§7).
-                    SettingsButton(stringResource(R.string.mobile_edit_address_31fe67f4)) {
-                        addressText = address
-                        addressError = null
-                        editingAddress = true
-                    }
+                    SettingRow(
+                        title = stringResource(R.string.mobile_edit_address_31fe67f4),
+                        opens = true,
+                        onClick = {
+                            addressText = address
+                            addressError = null
+                            editingAddress = true
+                        },
+                    )
                 } else if (onConnect != null) {
-                    SettingsButton(stringResource(R.string.mobile_settings_connect_computer), onClick = onConnect)
+                    SettingRow(
+                        title = stringResource(R.string.mobile_settings_connect_computer),
+                        opens = true,
+                        onClick = onConnect,
+                    )
                 }
-                SettingsRow(stringResource(R.string.mobile_settings_connection_label), localizedConnectionStatus(status))
+                SettingRow(
+                    title = stringResource(R.string.mobile_settings_connection_label),
+                    value = localizedConnectionStatus(status),
+                )
                 if (bound != null) {
-                    SettingsButton(stringResource(R.string.mobile_settings_connect_another_computer)) {
-                        haptics.play(TactileAction.CONNECT_ANOTHER_COMPUTER)
-                        session.beginPairing()
-                    }
+                    SettingRow(
+                        title = stringResource(R.string.mobile_settings_connect_another_computer),
+                        opens = true,
+                        onClick = {
+                            haptics.play(TactileAction.CONNECT_ANOTHER_COMPUTER)
+                            session.beginPairing()
+                        },
+                    )
                 }
             }
 
             val otherComputers = connections.filter { it.id != connection?.id }
             if (otherComputers.isNotEmpty()) {
-                SettingsSection(stringResource(R.string.mobile_settings_other_computers)) {
+                RowGroup(
+                    title = stringResource(R.string.mobile_settings_other_computers),
+                    note = stringResource(R.string.mobile_settings_computers_paired_separately),
+                ) {
                     otherComputers.forEach { computer ->
-                        SettingsButton(stringResource(R.string.mobile_settings_use_computer, computer.name)) {
-                            haptics.play(TactileAction.SWITCH_COMPUTER)
-                            session.switchComputer(computer.id)
-                        }
-                        SettingsButton(stringResource(R.string.mobile_settings_remove_computer, computer.name), destructive = true) {
-                            pendingComputerRemoval = computer
-                        }
+                        SettingRow(
+                            title = stringResource(R.string.mobile_settings_use_computer, computer.name),
+                            opens = true,
+                            onClick = {
+                                haptics.play(TactileAction.SWITCH_COMPUTER)
+                                session.switchComputer(computer.id)
+                            },
+                        )
+                        SettingRow(
+                            title = stringResource(R.string.mobile_settings_remove_computer, computer.name),
+                            destructive = true,
+                            onClick = { pendingComputerRemoval = computer },
+                        )
                     }
-                    Footnote(stringResource(R.string.mobile_settings_computers_paired_separately))
                 }
             }
 
             if (connection != null) {
-                SettingsSection(stringResource(R.string.mobile_settings_troubleshooting)) {
-                    Footnote(localizedTroubleshootingText(status))
-                    SettingsButton(
-                        text = stringResource(R.string.mobile_settings_try_reconnecting),
+                RowGroup(
+                    title = stringResource(R.string.mobile_settings_troubleshooting),
+                    note = localizedTroubleshootingText(status),
+                ) {
+                    SettingRow(
+                        title = stringResource(R.string.mobile_settings_try_reconnecting),
                         enabled = !reconnecting,
                         trailing = {
                             if (reconnecting) {
@@ -192,104 +230,141 @@ fun SettingsScreen(
                                 )
                             }
                         },
-                    ) {
-                        scope.launch {
-                            reconnecting = true
-                            // Waits until the stream leaves connecting (or 10s),
-                            // so the spinner means what it appears to mean.
-                            session.refresh()
-                            reconnecting = false
-                        }
-                    }
+                        onClick = {
+                            scope.launch {
+                                reconnecting = true
+                                // Waits until the stream leaves connecting (or 10s),
+                                // so the spinner means what it appears to mean.
+                                session.refresh()
+                                reconnecting = false
+                            }
+                        },
+                    )
                 }
             }
 
-            SettingsSection(stringResource(R.string.mobile_settings_notifications_section)) {
-                SettingsRow(
-                    stringResource(R.string.mobile_settings_status_label),
-                    localizedNotificationStatus(notifications),
+            RowGroup(
+                title = stringResource(R.string.mobile_settings_notifications_section),
+                note = stringResource(R.string.mobile_settings_notifications_footer),
+            ) {
+                SettingRow(
+                    title = stringResource(R.string.mobile_settings_status_label),
+                    value = localizedNotificationStatus(notifications),
                 )
-                SettingsButton(
-                    text = localizedNotificationButton(notifications),
-                    enabled = NotificationPermissionController.buttonEnabled(notifications),
+                val actionable = NotificationPermissionController.buttonEnabled(notifications)
+                SettingRow(
+                    title = localizedNotificationButton(notifications),
+                    enabled = actionable,
+                    opens = actionable,
                     onClick = environment.notifications::act,
                 )
-                Footnote(stringResource(R.string.mobile_settings_notifications_footer))
             }
 
-            SettingsSection(stringResource(R.string.mobile_settings_background_connection)) {
-                val alwaysOnEnabled by environment.alwaysOnEnabled.collectAsState()
-                SettingsRow(
-                    stringResource(R.string.mobile_settings_status_label),
-                    stringResource(if (alwaysOnEnabled) R.string.mobile_settings_always_on else R.string.mobile_settings_only_while_open),
+            val alwaysOnEnabled by environment.alwaysOnEnabled.collectAsState()
+            RowGroup(
+                title = stringResource(R.string.mobile_settings_background_connection),
+                note = stringResource(
+                    if (alwaysOnEnabled) R.string.mobile_settings_background_on_description
+                    else R.string.mobile_settings_background_off_description,
+                ),
+            ) {
+                val action = stringResource(
+                    if (alwaysOnEnabled) R.string.mobile_settings_turn_off else R.string.mobile_settings_turn_on,
                 )
-                SettingsButton(
-                    text = stringResource(if (alwaysOnEnabled) R.string.mobile_settings_turn_off else R.string.mobile_settings_turn_on),
-                    onClick = environment.onToggleAlwaysOn,
-                )
-                Footnote(
-                    if (alwaysOnEnabled) {
-                        stringResource(R.string.mobile_settings_background_on_description)
-                    } else {
-                        stringResource(R.string.mobile_settings_background_off_description)
-                    },
+                SettingRow(
+                    title = stringResource(
+                        if (alwaysOnEnabled) R.string.mobile_settings_always_on
+                        else R.string.mobile_settings_only_while_open,
+                    ),
+                    trailing = { Switch(checked = alwaysOnEnabled, onCheckedChange = null) },
+                    modifier = Modifier.toggleable(
+                        value = alwaysOnEnabled,
+                        role = Role.Switch,
+                        onValueChange = { environment.onToggleAlwaysOn() },
+                    ).semantics { onClick(label = action, action = null) },
                 )
             }
 
-            SettingsSection(stringResource(R.string.mobile_settings_chat_section)) {
-                SettingsRow(stringResource(R.string.mobile_settings_activity_label), localizedActivityLabel(activityDetail))
-                SettingsButton(stringResource(R.string.mobile_settings_change_activity_detail)) { choosingActivity = true }
-                SettingsButton(stringResource(R.string.mobile_quick_replies_c14223c4)) { editingQuickReplies = true }
-                Footnote(localizedActivityCaption(activityDetail))
+            RowGroup(
+                title = stringResource(R.string.mobile_settings_chat_section),
+                note = localizedActivityCaption(activityDetail),
+            ) {
+                SettingRow(
+                    title = stringResource(R.string.mobile_settings_activity_label),
+                    value = localizedActivityLabel(activityDetail),
+                    opens = true,
+                    onClickLabel = stringResource(R.string.mobile_settings_change_activity_detail),
+                    onClick = { choosingActivity = true },
+                )
+                SettingRow(
+                    title = stringResource(R.string.mobile_quick_replies_c14223c4),
+                    opens = true,
+                    onClick = { editingQuickReplies = true },
+                )
             }
 
             // Per device, like the desktop's sidebar density: a phone and a
             // laptop have different room for a list.
-            SettingsSection("Threads list") {
-                SettingsRow("List density", localizedMobileCopy(rosterDensity.label))
-                SettingsButton("Change list density") { choosingDensity = true }
-                Footnote(rosterDensity.caption)
+            RowGroup(title = localizedMobileCopy("Threads list"), note = localizedMobileCopy(rosterDensity.caption)) {
+                SettingRow(
+                    title = localizedMobileCopy("List density"),
+                    value = localizedMobileCopy(rosterDensity.label),
+                    opens = true,
+                    onClickLabel = localizedMobileCopy("Change list density"),
+                    onClick = { choosingDensity = true },
+                )
             }
 
-            SettingsSection(stringResource(R.string.mobile_settings_appearance)) {
-                SettingsRow(stringResource(R.string.mobile_settings_skin), appearanceSkin.label)
-                SettingsButton(stringResource(R.string.mobile_settings_choose_skin)) { choosingAppearance = true }
+            RowGroup(stringResource(R.string.mobile_settings_appearance)) {
+                SettingRow(
+                    title = stringResource(R.string.mobile_settings_skin),
+                    value = appearanceSkin.label,
+                    opens = true,
+                    onClickLabel = stringResource(R.string.mobile_settings_choose_skin),
+                    onClick = { choosingAppearance = true },
+                )
             }
 
             // Routine schedules live on the computer this phone is bound to.
             // With no binding there is nothing to schedule against, so the row
             // is absent rather than present and dead.
             if (onOpenRoutines != null || onOpenConnectedApps != null) {
-                SettingsSection(stringResource(R.string.mobile_settings_workspace_section)) {
+                RowGroup(
+                    title = stringResource(R.string.mobile_settings_workspace_section),
+                    note = stringResource(R.string.mobile_settings_workspace_footer),
+                ) {
                     onOpenRoutines?.let { openRoutines ->
-                        SettingsButton(
-                            text = stringResource(R.string.mobile_threads_routines_65d7efcd),
-                            icon = R.drawable.ic_schedule,
+                        SettingRow(
+                            title = stringResource(R.string.mobile_threads_routines_65d7efcd),
+                            icon = painterResource(R.drawable.ic_schedule),
+                            opens = true,
                             onClick = openRoutines,
                         )
                     }
                     onOpenConnectedApps?.let { openConnectedApps ->
-                        SettingsButton(
-                            text = stringResource(R.string.mobile_connected_apps_8ab72a8e),
+                        SettingRow(
+                            title = stringResource(R.string.mobile_connected_apps_8ab72a8e),
+                            icon = painterResource(R.drawable.ic_hub),
+                            opens = true,
                             onClick = openConnectedApps,
                         )
                     }
-                    Footnote(stringResource(R.string.mobile_settings_workspace_footer))
                 }
             }
 
             if (connection != null) {
-                SettingsSection(null) {
-                    SettingsButton(
-                        text = stringResource(if (connections.size > 1) R.string.mobile_settings_remove_this_computer else R.string.mobile_settings_unpair_this_phone),
+                RowGroup(title = null, note = stringResource(R.string.mobile_settings_unpair_footer)) {
+                    SettingRow(
+                        title = stringResource(if (connections.size > 1) R.string.mobile_settings_remove_this_computer else R.string.mobile_settings_unpair_this_phone),
                         destructive = true,
-                    ) { confirmingUnpair = true }
-                    Footnote(stringResource(R.string.mobile_settings_unpair_footer))
+                        onClick = { confirmingUnpair = true },
+                    )
                 }
             }
 
-            SettingsSection(stringResource(R.string.mobile_settings_not_here)) {
-                Footnote(stringResource(R.string.mobile_settings_not_here_body))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GroupTitle(stringResource(R.string.mobile_settings_not_here), Modifier.padding(horizontal = 16.dp))
+                GroupNote(stringResource(R.string.mobile_settings_not_here_body))
             }
         }
     }
@@ -353,6 +428,7 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(
+                    destructive = true,
                     onClick = {
                         confirmingUnpair = false
                         // Local token and connection only. Revoking the device
@@ -362,10 +438,7 @@ fun SettingsScreen(
                 ) {
                     // With another computer saved this removes one of them; the
                     // phone stays paired, so "Unpair" would be the wrong promise.
-                    Text(
-                        text = if (connections.size > 1) stringResource(R.string.mobile_remove_e963907d) else stringResource(R.string.mobile_unpair_9c293ad4),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    Text(stringResource(if (connections.size > 1) R.string.mobile_remove_e963907d else R.string.mobile_unpair_9c293ad4))
                 }
             },
             dismissButton = {
@@ -381,11 +454,12 @@ fun SettingsScreen(
             text = { Text(stringResource(R.string.mobile_this_removes_the_saved_connection__54db6818)) },
             confirmButton = {
                 TextButton(
+                    destructive = true,
                     onClick = {
                         pendingComputerRemoval = null
                         session.forgetConnection(computer.id)
                     },
-                ) { Text(stringResource(R.string.mobile_remove_e963907d), color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(R.string.mobile_remove_e963907d)) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingComputerRemoval = null }) { Text(stringResource(R.string.mobile_cancel_77dfd213)) }
@@ -437,11 +511,16 @@ fun SettingsScreen(
                                     },
                                 )
                                 .padding(vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            SkinSwatch(skin)
+                            Text(
+                                skin.label,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
                             RadioButton(selected = skin == appearanceSkin, onClick = null)
-                            Text(skin.label, modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -493,14 +572,18 @@ private fun <T> ChoiceDialog(
                                 },
                             )
                             .padding(vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = option == selected, onClick = null)
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(localizedMobileCopy(label(option)), textAlign = TextAlign.Start)
-                            Text(localizedMobileCopy(caption(option)), fontSize = 12.sp, color = secondaryTint)
+                            Text(
+                                localizedMobileCopy(label(option)),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Start,
+                            )
+                            Text(localizedMobileCopy(caption(option)), fontSize = 13.sp, color = secondaryTint)
                         }
+                        RadioButton(selected = option == selected, onClick = null)
                     }
                 }
             }
@@ -511,33 +594,27 @@ private fun <T> ChoiceDialog(
 }
 
 @Composable
-private fun SettingsSection(title: String?, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        title?.let {
-            Text(
-                text = localizedMobileCopy(it).uppercase(),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = secondaryTint,
-            )
-        }
-        HorizontalDivider()
-        content()
-    }
-}
-
-@Composable
-private fun SettingsRow(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth()) {
-        Text(localizedMobileCopy(label), fontSize = 15.sp, color = secondaryTint)
-        Text(
-            text = value,
-            fontSize = 15.sp,
-            textAlign = TextAlign.End,
+private fun SkinSwatch(skin: AppearanceSkin) {
+    fun color(hex: String) = Color(cssHexToArgb(hex))
+    Box(
+        modifier = Modifier
+            .size(width = 40.dp, height = 28.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(color(skin.colors.app))
+            .border(1.dp, skinTokens.hairline, RoundedCornerShape(8.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .padding(start = 12.dp),
-        )
+                .size(width = 26.dp, height = 14.dp)
+                .background(color(skin.colors.control), RoundedCornerShape(4.dp))
+                .padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(6.dp).background(color(skin.colors.ink), CircleShape))
+            Box(Modifier.size(6.dp).background(color(skin.colors.accent), CircleShape))
+        }
     }
 }
 
@@ -553,15 +630,18 @@ private fun AddressRow(
     onToggle: () -> Unit,
     onCopy: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.mobile_address_d70f93df), fontSize = 15.sp, color = secondaryTint)
+    Column(
+        modifier = Modifier.rowGround().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(stringResource(R.string.mobile_address_d70f93df), fontSize = 15.sp)
         if (expanded) {
             // Selectable, because the reason to show it in full is to take it away.
             SelectionContainer {
                 Text(
                     text = address,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = GeistMono,
                     color = secondaryTint,
                 )
             }
@@ -569,13 +649,13 @@ private fun AddressRow(
             Text(
                 text = shortenedAddress(address),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = GeistMono,
                 color = secondaryTint,
                 maxLines = 1,
                 overflow = TextOverflow.MiddleEllipsis,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(modifier = Modifier.offset(x = (-14).dp)) {
             TextButton(onClick = onToggle) {
                 Text(if (expanded) stringResource(R.string.mobile_hide_full_address_63c5e519) else stringResource(R.string.mobile_show_full_address_889be5c7))
             }
@@ -584,55 +664,6 @@ private fun AddressRow(
             }
         }
     }
-}
-
-@Composable
-private fun SettingsButton(
-    text: String,
-    enabled: Boolean = true,
-    destructive: Boolean = false,
-    icon: Int? = null,
-    /** Drawn at the end of the row — a progress indicator while one is running. */
-    trailing: (@Composable () -> Unit)? = null,
-    onClick: () -> Unit,
-) {
-    val tint = if (destructive) {
-        MaterialTheme.colorScheme.error
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
-    TextButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = MIN_TOUCH_TARGET),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            icon?.let {
-                Icon(
-                    painter = painterResource(it),
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Text(
-                text = localizedMobileCopy(text),
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Start,
-                color = tint,
-            )
-            trailing?.invoke()
-        }
-    }
-}
-
-@Composable
-private fun Footnote(text: String) {
-    Text(text = localizedMobileCopy(text), fontSize = 13.sp, color = secondaryTint)
 }
 
 @Composable

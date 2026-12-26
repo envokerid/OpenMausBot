@@ -33,29 +33,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.draw.rotate
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -86,11 +68,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.AlertDialog
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.DropdownMenu
+import com.openmausbot.companion.ui.kit.DropdownMenuItem
+import com.openmausbot.companion.ui.kit.HorizontalDivider
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.Slider
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.audio.VoiceNoteController
 import com.openmausbot.companion.core.Chat
 import com.openmausbot.companion.core.AttachedMessageContent
@@ -126,6 +117,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.openmausbot.companion.ui.kit.primaryButtonColors
+import com.openmausbot.companion.ui.kit.quietButtonColors
+import com.openmausbot.companion.ui.kit.cardGround
+import com.openmausbot.companion.ui.kit.CARD_SHAPE
 
 /** What the clipboard shows this came from. */
 private const val MESSAGE_CLIP_LABEL = "OpenMausMobile message"
@@ -247,7 +242,7 @@ fun MessageRow(
                 ) {
                     val busy = bot.busy == true
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        imageVector = Lucide.ChevronLeft,
                         contentDescription = stringResource(R.string.mobile_previous_version_989537a3),
                         tint = if (versionIndex == 0 || busy) {
                             secondaryTint.copy(alpha = 0.4f)
@@ -269,7 +264,7 @@ fun MessageRow(
                         color = secondaryTint,
                     )
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        imageVector = Lucide.ChevronRight,
                         contentDescription = stringResource(R.string.mobile_next_version_514439d0),
                         tint = if (versionIndex + 1 >= versions.size || busy) {
                             secondaryTint.copy(alpha = 0.4f)
@@ -446,7 +441,7 @@ private fun MessageContent(
     runRef: ThreadRef?,
 ) {
     when (message.kind) {
-        Message.Kind.TEXT -> TextBubble(chat.threadId, message, endsRun, openLink, openAttachment)
+        Message.Kind.TEXT -> TextBubble(chat.threadId, chat.color, message, endsRun, openLink, openAttachment)
         // A structured ask draws its own card: its answers are the model's
         // questions, not an allow/deny a tap could stand for.
         Message.Kind.OPTIONS -> if (QuestionCardRules.drawsQuestionCard(message)) {
@@ -487,7 +482,7 @@ private fun MessageContent(
         // show, show nothing — a placeholder saying "unsupported" is a worse gap
         // than the gap.
         Message.Kind.UNKNOWN -> if (!message.text.isNullOrEmpty()) {
-            TextBubble(chat.threadId, message, endsRun, openLink, openAttachment)
+            TextBubble(chat.threadId, chat.color, message, endsRun, openLink, openAttachment)
         }
     }
 }
@@ -495,13 +490,13 @@ private fun MessageContent(
 @Composable
 private fun TextBubble(
     threadId: String,
+    chatColor: String,
     message: Message,
     endsRun: Boolean,
     openLink: ((String, Message) -> Unit)?,
     openAttachment: ((DisplayedMessageAttachment, Message, DownloadedFile?) -> Unit)?,
 ) {
     val mine = message.role == Message.Role.USER
-    val tail = TranscriptLayout.tail(message, endsRun)
     // A reply that is *entirely* a patch or a table is drawn as one. The gate is
     // in `:core` and it is strict: anything with a sentence in it stays a
     // paragraph, because a card around a paragraph hides the paragraph.
@@ -510,8 +505,7 @@ private fun TextBubble(
     // prose, and a server-controlled path must never be presented as a link.
     val attached = remember(message.id, message.text) { AttachedMessageContent.parse(message.text.orEmpty()) }
     val webhook = remember(message) { message.webhookContent }
-    // A card brings its own surface, so it drops the bubble — and with it the
-    // tail, which is a bubble's chin and not a card's.
+    // A card brings its own surface, so it drops the bubble.
     val bubble = card == null
     // No face beside the bubble: the bot's face is in the header, and in a room
     // the name line says who spoke. The bubble sits at the edge.
@@ -527,16 +521,15 @@ private fun TextBubble(
             modifier = Modifier
                 .weight(1f, fill = false)
                 .widthIn(max = 640.dp)
-                // Room for the tail below, so the next row does not sit on it.
-                .padding(bottom = if (bubble && endsRun) SpeechBubble.tailDrop() else 0.dp)
+                .padding(bottom = if (bubble && endsRun) RUN_GAP else 0.dp)
                 .then(
                     if (bubble) {
                         Modifier
                             .background(
-                                if (mine) BubbleColor.mine else BubbleColor.theirs,
-                                SpeechBubbleShape.of(tail),
+                                if (mine) BubbleColor.mine(chatColor) else BubbleColor.theirs,
+                                BubbleColor.shape,
                             )
-                            .padding(horizontal = 15.dp, vertical = 11.dp)
+                            .padding(horizontal = 15.dp, vertical = 10.dp)
                     } else {
                         Modifier
                     },
@@ -596,7 +589,7 @@ private fun TextBubble(
                             SelectionContainer {
                                 Text(
                                     text = attached.text,
-                                    fontSize = 17.sp,
+                                    fontSize = 16.sp,
                                     color = BubbleColor.mineText,
                                 )
                             }
@@ -806,7 +799,7 @@ internal const val CARD_ANSWER_SEND_TAG = "card-answer-send"
 private fun AttachmentLoadFailure(label: String, foreground: Color = BubbleColor.mineText, onRetry: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Icon(
-            imageVector = Icons.Filled.Warning,
+            imageVector = Lucide.TriangleAlert,
             contentDescription = null,
             tint = foreground.copy(alpha = 0.70f),
             modifier = Modifier.size(20.dp),
@@ -964,7 +957,7 @@ private fun VoiceNoteAttachmentView(
                         )
                     playing -> VoiceNotePauseGlyph(Color.White)
                     else -> Icon(
-                        imageVector = Icons.Filled.PlayArrow,
+                        imageVector = Lucide.Play,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(20.dp),
@@ -1084,7 +1077,7 @@ private fun ActivityChip(
         ) {
             if (status == ActivityStatus.ERROR) {
                 Icon(
-                    imageVector = Icons.Filled.Warning,
+                    imageVector = Lucide.TriangleAlert,
                     contentDescription = null,
                     tint = tint,
                     modifier = Modifier.size(14.dp),
@@ -1227,9 +1220,9 @@ fun ActivityRunChip(items: List<Message>, openThread: ((ThreadRef) -> Unit)? = n
                     CircularProgressIndicator(modifier = Modifier.size(13.dp), strokeWidth = 1.5.dp)
                 } else {
                     Icon(
-                        imageVector = Icons.Filled.Check,
+                        imageVector = Lucide.Check,
                         contentDescription = null,
-                        tint = Color(0xFF22C55E),
+                        tint = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier.size(14.dp),
                     )
                 }
@@ -1268,13 +1261,13 @@ private fun CardView(chat: Chat, message: Message, haptics: Haptics) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(secondaryTint.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
+            .cardGround()
             .then(
                 if (card.isPending) {
                     Modifier.border(
                         1.5.dp,
                         MaterialTheme.colorScheme.primary,
-                        RoundedCornerShape(22.dp),
+                        CARD_SHAPE,
                     )
                 } else {
                     Modifier
@@ -1340,7 +1333,7 @@ private fun CardView(chat: Chat, message: Message, haptics: Haptics) {
                         Text(
                             stringResource(R.string.mobile_sha256_reviewed_take_8_d4013810, reviewed.take(8)),
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = GeistMono,
                             color = secondaryTint,
                         )
                     }
@@ -1358,7 +1351,7 @@ private fun CardView(chat: Chat, message: Message, haptics: Haptics) {
                         Text(
                             skill.preview.orEmpty(),
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = GeistMono,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(max = 220.dp)
@@ -1377,7 +1370,7 @@ private fun CardView(chat: Chat, message: Message, haptics: Haptics) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Warning,
+                        imageVector = Lucide.TriangleAlert,
                         contentDescription = null,
                         tint = Color(MausPalette.argb("orange")),
                     )
@@ -1415,9 +1408,9 @@ private fun CardView(chat: Chat, message: Message, haptics: Haptics) {
                     // weight, so the most sensible action on the most
                     // sensitive screen is not the same shape as the refusal.
                     colors = if (refusal) {
-                        ButtonDefaults.filledTonalButtonColors()
+                        quietButtonColors()
                     } else {
-                        ButtonDefaults.buttonColors()
+                        primaryButtonColors()
                     },
                 ) {
                     Text(option, textAlign = TextAlign.Center)
@@ -1482,7 +1475,7 @@ private fun CardView(chat: Chat, message: Message, haptics: Haptics) {
                             modifier = Modifier.testTag(CARD_ANSWER_SEND_TAG),
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                imageVector = Lucide.ArrowUp,
                                 contentDescription = stringResource(R.string.mobile_submit_answer_bf80bc31),
                                 tint = if (ready) MaterialTheme.colorScheme.primary else secondaryTint,
                             )
@@ -1520,7 +1513,7 @@ private fun CardView(chat: Chat, message: Message, haptics: Haptics) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = if (outcome.isPositive) Icons.Filled.Check else Icons.Filled.Close,
+                        imageVector = if (outcome.isPositive) Lucide.Check else Lucide.X,
                         contentDescription = null,
                         tint = secondaryTint,
                         modifier = Modifier.size(16.dp),
@@ -1563,7 +1556,7 @@ private fun CardDetails(text: String, expanded: Boolean, toggle: () -> Unit) {
                 color = secondaryTint,
             )
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = Lucide.ChevronRight,
                 contentDescription = null,
                 tint = secondaryTint,
                 modifier = Modifier.size(16.dp).rotate(if (expanded) 90f else 0f),
@@ -1574,7 +1567,7 @@ private fun CardDetails(text: String, expanded: Boolean, toggle: () -> Unit) {
                 Text(
                     text,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = GeistMono,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 220.dp)
@@ -1639,7 +1632,7 @@ private fun ScreenShot(threadId: String, message: Message) {
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Warning,
+                        imageVector = Lucide.TriangleAlert,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(20.dp),
@@ -1679,9 +1672,9 @@ fun StreamingBubble(text: String?, reasoning: String?) {
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .padding(bottom = SpeechBubble.tailDrop())
-                .background(BubbleColor.theirs, SpeechBubbleShape.of(BubbleTail.LEADING))
-                .padding(horizontal = 15.dp, vertical = 11.dp),
+                .padding(bottom = RUN_GAP)
+                .background(BubbleColor.theirs, BubbleColor.shape)
+                .padding(horizontal = 15.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (!reasoning.isNullOrEmpty() && text.isNullOrEmpty()) {
@@ -1743,9 +1736,9 @@ fun WorkingBubble(name: String) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Box(
             modifier = Modifier
-                .padding(bottom = SpeechBubble.tailDrop())
-                .background(BubbleColor.theirs, SpeechBubbleShape.of(BubbleTail.LEADING))
-                .padding(horizontal = 15.dp, vertical = 11.dp)
+                .padding(bottom = RUN_GAP)
+                .background(BubbleColor.theirs, BubbleColor.shape)
+                .padding(horizontal = 15.dp, vertical = 10.dp)
                 .semantics {
                     contentDescription = label
                     liveRegion = LiveRegionMode.Polite
@@ -1778,7 +1771,9 @@ fun WorkingBubble(name: String) {
     }
 }
 
-private val WORKING_DOT = 8.dp
+private val RUN_GAP = 6.dp
+
+private val WORKING_DOT = 7.dp
 private val WORKING_DOT_GAP = 5.dp
 private val WORKING_DOT_BOUNCE = 3.dp
 private val WORKING_DOTS_WIDTH =

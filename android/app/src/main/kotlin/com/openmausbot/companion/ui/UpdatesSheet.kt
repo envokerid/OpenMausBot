@@ -19,17 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -48,8 +40,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.ModalBottomSheet
 import com.openmausbot.companion.core.Chat
 import kotlinx.coroutines.launch
+import com.openmausbot.companion.ui.kit.primaryButtonColors
+import com.openmausbot.companion.ui.kit.quietButtonColors
 
 /**
  * The Updates pill and what it opens — the port of `UpdatesPill`/`MascotStack` in
@@ -70,7 +68,7 @@ internal fun UpdatesBar(updates: List<ChatUpdate>, onOpen: () -> Unit, modifier:
             .chromeCapsule()
             .clip(CircleShape)
             .clickable(onClickLabel = stringResource(R.string.mobile_open_updates_2c80d633), role = Role.Button, onClick = onOpen)
-            .heightIn(min = 52.dp)
+            .heightIn(min = 48.dp)
             .padding(start = if (first == null) 16.dp else 7.dp, end = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -89,7 +87,7 @@ internal fun UpdatesBar(updates: List<ChatUpdate>, onOpen: () -> Unit, modifier:
             ) {
                 if (first?.kind == UpdateKind.NEEDS_YOU) {
                     Icon(
-                        imageVector = Icons.Filled.Notifications,
+                        imageVector = Lucide.Bell,
                         contentDescription = null,
                         tint = Color(MausPalette.argb(first.chat.color)),
                         modifier = Modifier.size(13.dp),
@@ -98,7 +96,7 @@ internal fun UpdatesBar(updates: List<ChatUpdate>, onOpen: () -> Unit, modifier:
                 Text(
                     text = localizedUpdatesHeadline(updates),
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     color = if (first == null) secondaryTint else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -114,7 +112,7 @@ internal fun UpdatesBar(updates: List<ChatUpdate>, onOpen: () -> Unit, modifier:
         }
 
         Icon(
-            imageVector = Icons.Filled.KeyboardArrowUp,
+            imageVector = Lucide.ChevronUp,
             contentDescription = null,
             tint = secondaryTint,
             modifier = Modifier.size(18.dp),
@@ -165,7 +163,7 @@ internal fun MascotStack(colors: List<String>, size: Dp = 28.dp, overlap: Dp = 1
         colors.forEach { color ->
             Box(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surface, CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
                     .padding(2.dp),
             ) {
                 MausAvatar(color = color, size = size, state = MausState.IDLE, animated = false)
@@ -205,7 +203,7 @@ internal fun UpdatesSheet(onOpen: (Chat) -> Unit, onDismiss: () -> Unit) {
                         .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.mobile_updates_c76d1807), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.mobile_updates_c76d1807), style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.weight(1f))
                     Text(localizedUpdatesCount(updates), fontSize = 13.sp, color = secondaryTint)
                 }
@@ -224,10 +222,9 @@ internal fun UpdatesSheet(onOpen: (Chat) -> Unit, onDismiss: () -> Unit) {
             sections.forEach { (kind, items) ->
                 item(key = "section-$kind") {
                     Text(
-                        text = localizedMobileCopy(UpdatesSummary.section(kind)).uppercase(),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
+                        text = localizedMobileCopy(UpdatesSummary.section(kind)),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
                         // Needs you wears the colour of the chat that heads it;
                         // the other two stay quiet.
                         color = if (kind == UpdateKind.NEEDS_YOU) {
@@ -272,7 +269,7 @@ private fun UpdateRow(update: ChatUpdate, face: MausState, onOpen: () -> Unit) {
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Text(update.chat.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(update.chat.name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Text(
                 text = update.chat.threadTitle,
                 fontSize = 12.sp,
@@ -318,9 +315,9 @@ private fun UpdateRow(update: ChatUpdate, face: MausState, onOpen: () -> Unit) {
                                 },
                                 enabled = !answering,
                                 colors = if (refusal) {
-                                    ButtonDefaults.filledTonalButtonColors()
+                                    quietButtonColors()
                                 } else {
-                                    ButtonDefaults.buttonColors()
+                                    primaryButtonColors()
                                 },
                             ) {
                                 Text(option, fontSize = 13.sp)
@@ -350,7 +347,7 @@ private fun UpdateRow(update: ChatUpdate, face: MausState, onOpen: () -> Unit) {
                         .background(Color(MausPalette.argb(update.chat.color)), CircleShape),
                 )
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    imageVector = Lucide.ChevronRight,
                     contentDescription = null,
                     tint = secondaryTint.copy(alpha = 0.5f),
                     modifier = Modifier.size(18.dp),

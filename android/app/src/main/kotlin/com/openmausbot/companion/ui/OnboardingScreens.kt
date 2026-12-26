@@ -16,21 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +28,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.HorizontalDivider
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 
 /**
  * The three first-run surfaces — the behavioural port of
@@ -100,7 +94,7 @@ fun WelcomeScreen(onConnect: () -> Unit, onSkip: () -> Unit) {
             }
         },
     ) {
-        OnboardingHero(Icons.AutoMirrored.Filled.Send)
+        OnboardingHero(Lucide.MessagesSquare)
         Text(
             text = stringResource(R.string.mobile_onboarding_welcome_title),
             style = MaterialTheme.typography.headlineMedium,
@@ -115,17 +109,17 @@ fun WelcomeScreen(onConnect: () -> Unit, onSkip: () -> Unit) {
         )
         Spacer(Modifier.height(6.dp))
         Benefit(
-            icon = Icons.AutoMirrored.Filled.Send,
+            icon = Lucide.MessagesSquare,
             title = stringResource(R.string.mobile_your_chats_in_your_pocket_91291d76),
             detail = stringResource(R.string.mobile_onboarding_conversations),
         )
         Benefit(
-            icon = Icons.Filled.CheckCircle,
+            icon = Lucide.CircleCheck,
             title = stringResource(R.string.mobile_respond_when_a_bot_needs_you_96973325),
             detail = stringResource(R.string.mobile_onboarding_approvals),
         )
         Benefit(
-            icon = Icons.Filled.Lock,
+            icon = Lucide.Lock,
             title = stringResource(R.string.mobile_private_by_design_3aaa9fd1),
             detail = stringResource(R.string.mobile_onboarding_trusted_computer),
         )
@@ -154,7 +148,7 @@ fun UnpairedHomeScreen(onConnect: () -> Unit, onOpenSettings: () -> Unit) {
                 modifier = Modifier.weight(1f).padding(start = 10.dp),
             )
             ChromeButton(
-                icon = Icons.Filled.Settings,
+                icon = Lucide.Settings,
                 contentDescription = stringResource(R.string.mobile_settings_c7f73bb5),
                 onClick = onOpenSettings,
             )
@@ -167,7 +161,7 @@ fun UnpairedHomeScreen(onConnect: () -> Unit, onOpenSettings: () -> Unit) {
                 }
             },
         ) {
-            OnboardingHero(Icons.Filled.Phone)
+            OnboardingHero(Lucide.Smartphone)
             Text(
                 text = stringResource(R.string.mobile_onboarding_unpaired_title),
                 style = MaterialTheme.typography.headlineSmall,
@@ -227,7 +221,7 @@ fun NotificationOnboardingScreen(
             }
         },
     ) {
-        OnboardingHero(Icons.Filled.Notifications)
+        OnboardingHero(Lucide.Bell)
         Text(
             text = stringResource(R.string.mobile_onboarding_notifications_title),
             style = MaterialTheme.typography.headlineMedium,
@@ -242,12 +236,12 @@ fun NotificationOnboardingScreen(
         )
         Spacer(Modifier.height(6.dp))
         Benefit(
-            icon = Icons.Filled.CheckCircle,
+            icon = Lucide.CircleCheck,
             title = stringResource(R.string.mobile_onboarding_notifications_approvals),
             detail = null,
         )
         Benefit(
-            icon = Icons.AutoMirrored.Filled.Send,
+            icon = Lucide.MessagesSquare,
             title = stringResource(R.string.mobile_onboarding_notifications_finished),
             detail = null,
         )
@@ -292,7 +286,7 @@ private fun OnboardingHero(icon: ImageVector) {
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         shape = CircleShape,
-        modifier = Modifier.size(104.dp),
+        modifier = Modifier.size(88.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -303,7 +297,7 @@ private fun OnboardingHero(icon: ImageVector) {
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(36.dp),
             )
         }
     }
@@ -319,8 +313,8 @@ private fun Benefit(icon: ImageVector, title: String, detail: String?) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp),
+            tint = secondaryTint,
+            modifier = Modifier.size(20.dp),
         )
         Column(
             modifier = Modifier.weight(1f),

@@ -6,4 +6,5 @@
       stores and the two home screens show the same icon.
     -->
     <color name="launcher_background">#FF000000</color>
+    <color name="page_dark">#FF171717</color>
 </resources>

@@ -14,20 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -44,6 +36,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import com.openmausbot.companion.ui.kit.AlertDialog
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.core.Bot
 import com.openmausbot.companion.core.BotTask
 import com.openmausbot.companion.core.Chat
@@ -56,6 +52,10 @@ import com.openmausbot.companion.core.BotThreadGroup
 import com.openmausbot.companion.core.isSnoozed
 import com.openmausbot.companion.core.threadGroups
 import com.openmausbot.companion.core.isArchived
+import androidx.compose.foundation.BorderStroke
+import com.openmausbot.companion.ui.kit.DIALOG_SHAPE
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Spacer
 
 /**
  * Separate contexts for an agent or channel — the port of
@@ -160,9 +160,10 @@ fun TaskSheet(
         properties = DialogProperties(usePlatformDefaultWidth = true),
     ) {
         Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
+            shape = DIALOG_SHAPE,
+            color = skinTokens.menu,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(0.5.dp, skinTokens.hairline),
         ) {
             Column(modifier = Modifier.padding(vertical = 16.dp)) {
                 Row(
@@ -173,12 +174,11 @@ fun TaskSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.mobile_current_name_s_threads_d34c7ce0, current.name),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f),
                     )
                     Icon(
-                        imageVector = Icons.Filled.Add,
+                        imageVector = Lucide.Plus,
                         contentDescription = stringResource(R.string.mobile_new_thread_02057e28),
                         tint = if (TaskRules.canCreate(current)) {
                             MaterialTheme.colorScheme.onSurface
@@ -199,7 +199,7 @@ fun TaskSheet(
                                     }
                                 }
                             }
-                            .padding(12.dp),
+                            .padding(15.dp),
                     )
                 }
 
@@ -210,10 +210,10 @@ fun TaskSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ChatAvatar(chat = current, size = 48.dp, state = MausState.IDLE, animated = false)
+                    ChatAvatar(chat = current, size = 40.dp, state = MausState.IDLE, animated = false)
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(current.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                        Text(localizedMobileCopy(TaskRules.subtitle(current)), fontSize = 14.sp, color = secondaryTint)
+                        Text(current.name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(localizedMobileCopy(TaskRules.subtitle(current)), fontSize = 13.sp, color = secondaryTint)
                     }
                 }
                 Text(
@@ -356,7 +356,7 @@ fun TaskSheet(
             title = { Text(stringResource(R.string.mobile_delete_taskrules_title_task_df44dd3a, TaskRules.title(task))) },
             text = { Text(error?.let { localizedMobileCopy(it) } ?: stringResource(R.string.mobile_this_conversation_will_be_deleted__af9201c8)) },
             confirmButton = {
-                TextButton(enabled = !saving && TaskRules.canDelete(task, current), onClick = {
+                TextButton(enabled = !saving && TaskRules.canDelete(task, current), destructive = true, onClick = {
                     if (!TaskRules.canDelete(task, current)) return@TextButton
                     saving = true
                     error = null
@@ -371,7 +371,7 @@ fun TaskSheet(
                             }
                         }
                     }
-                }) { Text(stringResource(R.string.mobile_delete_f6fdbe48), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.mobile_delete_f6fdbe48)) }
             },
             dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null; error = null }) { Text(stringResource(R.string.mobile_cancel_77dfd213)) } },
         )
@@ -474,82 +474,86 @@ private fun TaskRow(
     val canDelete = enabled && TaskRules.canDelete(task, chat)
     val canArchive = enabled && TaskRules.canArchive(task, chat)
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = canSwitch, onClick = onSwitch)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(start = 20.dp, end = 8.dp, top = 10.dp),
     ) {
-        BotThreadRow(task, selected = current, modifier = Modifier.weight(1f), now = now, queued = queued)
+        BotThreadRow(task, selected = current, modifier = Modifier.padding(end = 12.dp), now = now, queued = queued)
 
-        val pinLabel = stringResource(
-            if (task.pinned == true) R.string.mobile_a11y_unpin else R.string.mobile_a11y_pin,
-        )
-        Text(
-            text = pinLabel,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            color = if (enabled) secondaryTint else secondaryTint.copy(alpha = 0.4f),
-            modifier = Modifier
-                .clickable(enabled = enabled) { onPin(task) }
-                .localizedSemantics(contentDescription = {
-                    stringResource(R.string.mobile_pinlabel_taskrules_title_task_5545ef6f, pinLabel, TaskRules.title(task))
-                })
-                .padding(horizontal = 8.dp),
-        )
-
-        if (onArchive != null) {
-            val label = stringResource(
-                if (task.isArchived) R.string.mobile_a11y_unarchive else R.string.mobile_a11y_archive,
+        Row(
+            modifier = Modifier.fillMaxWidth().offset(x = (-8).dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val pinLabel = stringResource(
+                if (task.pinned == true) R.string.mobile_a11y_unpin else R.string.mobile_a11y_pin,
             )
             Text(
-                text = label,
+                text = pinLabel,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                color = if (canArchive) secondaryTint else secondaryTint.copy(alpha = 0.4f),
+                color = if (enabled) secondaryTint else secondaryTint.copy(alpha = 0.4f),
                 modifier = Modifier
-                    .clickable(enabled = canArchive) { onArchive(task) }
+                    .clickable(enabled = enabled) { onPin(task) }
                     .localizedSemantics(contentDescription = {
-                        stringResource(R.string.mobile_label_taskrules_title_task_48c15f59, label, TaskRules.title(task))
+                        stringResource(R.string.mobile_pinlabel_taskrules_title_task_5545ef6f, pinLabel, TaskRules.title(task))
                     })
                     .padding(horizontal = 8.dp),
             )
-        }
 
-        Icon(
-            imageVector = Icons.Filled.Edit,
-            contentDescription = stringResource(R.string.mobile_rename_taskrules_title_task_054bec52, TaskRules.title(task)),
-            tint = secondaryTint,
-            modifier = Modifier
-                .size(48.dp)
-                .clickable(enabled = enabled && TaskRules.canRename(chat), onClick = onRename)
-                .padding(14.dp),
-        )
+            if (onArchive != null) {
+                val label = stringResource(
+                    if (task.isArchived) R.string.mobile_a11y_unarchive else R.string.mobile_a11y_archive,
+                )
+                Text(
+                    text = label,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (canArchive) secondaryTint else secondaryTint.copy(alpha = 0.4f),
+                    modifier = Modifier
+                        .clickable(enabled = canArchive) { onArchive(task) }
+                        .localizedSemantics(contentDescription = {
+                            stringResource(R.string.mobile_label_taskrules_title_task_48c15f59, label, TaskRules.title(task))
+                        })
+                        .padding(horizontal = 8.dp),
+                )
+            }
 
-        if (onSnooze != null) {
+            Spacer(Modifier.weight(1f))
             Icon(
-                imageVector = Icons.Filled.Notifications,
-                contentDescription = stringResource(R.string.mobile_snooze_task_rules_title, TaskRules.title(task)),
-                tint = if (enabled && !TaskRules.isWorking(task)) secondaryTint
-                else secondaryTint.copy(alpha = 0.4f),
+                imageVector = Lucide.Pencil,
+                contentDescription = stringResource(R.string.mobile_rename_taskrules_title_task_054bec52, TaskRules.title(task)),
+                tint = secondaryTint,
                 modifier = Modifier
                     .size(48.dp)
-                    .clickable(enabled = enabled && !TaskRules.isWorking(task), onClick = onSnooze)
-                    .padding(14.dp),
+                    .clickable(enabled = enabled && TaskRules.canRename(chat), onClick = onRename)
+                    .padding(15.dp),
+            )
+
+            if (onSnooze != null) {
+                Icon(
+                    imageVector = Lucide.Bell,
+                    contentDescription = stringResource(R.string.mobile_snooze_task_rules_title, TaskRules.title(task)),
+                    tint = if (enabled && !TaskRules.isWorking(task)) secondaryTint
+                    else secondaryTint.copy(alpha = 0.4f),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clickable(enabled = enabled && !TaskRules.isWorking(task), onClick = onSnooze)
+                        .padding(15.dp),
+                )
+            }
+
+            Icon(
+                imageVector = Lucide.Trash,
+                contentDescription = stringResource(R.string.mobile_delete_taskrules_title_task_961ae881, TaskRules.title(task)),
+                tint = if (canDelete) MaterialTheme.colorScheme.error else secondaryTint.copy(alpha = 0.4f),
+                modifier = Modifier
+                    .size(48.dp)
+                    .clickable(enabled = canDelete, onClick = onDelete)
+                    .padding(15.dp),
             )
         }
-
-        Icon(
-            imageVector = Icons.Filled.Delete,
-            contentDescription = stringResource(R.string.mobile_delete_taskrules_title_task_961ae881, TaskRules.title(task)),
-            tint = if (canDelete) MaterialTheme.colorScheme.error else secondaryTint.copy(alpha = 0.4f),
-            modifier = Modifier
-                .size(48.dp)
-                .clickable(enabled = canDelete, onClick = onDelete)
-                .padding(14.dp),
-        )
     }
 }
 

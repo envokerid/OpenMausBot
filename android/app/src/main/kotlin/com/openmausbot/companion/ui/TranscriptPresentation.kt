@@ -16,10 +16,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,10 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Lucide
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.Chat
 import com.openmausbot.companion.core.DisplayedMessageAttachment
@@ -77,7 +73,7 @@ fun AssistantTurnChip(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.Check, contentDescription = null, tint = secondaryTint, modifier = Modifier.size(14.dp))
+                Icon(Lucide.Check, contentDescription = null, tint = secondaryTint, modifier = Modifier.size(14.dp))
                 Text(turn.label, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 Text(stringResource(if (expanded) R.string.mobile_hide_34d8b60f else R.string.mobile_show_d97d1ee3), fontSize = 12.sp, color = secondaryTint)
             }
@@ -107,7 +103,7 @@ fun WebhookMessageBody(content: WebhookMessageContent) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.mobile_webhook_task), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = BubbleColor.mineText)
         SelectionContainer {
-            Text(content.task, fontSize = 17.sp, color = BubbleColor.mineText)
+            Text(content.task, fontSize = 16.sp, color = BubbleColor.mineText)
         }
         content.payload?.let { payload ->
             Row(
@@ -118,14 +114,14 @@ fun WebhookMessageBody(content: WebhookMessageContent) {
             ) {
                 Text(stringResource(R.string.mobile_webhook_event_payload), fontSize = 13.sp, color = BubbleColor.mineText, modifier = Modifier.weight(1f))
                 Icon(
-                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    if (expanded) Lucide.ChevronUp else Lucide.ChevronDown,
                     contentDescription = null, tint = BubbleColor.mineText,
                 )
             }
             if (expanded) {
                 SelectionContainer {
                     Text(
-                        payload, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = BubbleColor.mineText,
+                        payload, fontSize = 12.sp, fontFamily = GeistMono, color = BubbleColor.mineText,
                         modifier = Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()),
                     )
                 }

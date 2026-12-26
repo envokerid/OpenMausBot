@@ -1,7 +1,5 @@
 package com.openmausbot.companion.ui
 
-import androidx.compose.ui.res.stringResource
-
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,35 +9,29 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberDatePickerState
@@ -61,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -69,10 +62,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openmausbot.companion.R
-import com.openmausbot.companion.core.Routine
 import com.openmausbot.companion.core.RoutineRunAvailability
 import com.openmausbot.companion.core.RoutineRunLocation
 import com.openmausbot.companion.core.RoutineSchedule
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.DropdownMenu
+import com.openmausbot.companion.ui.kit.DropdownMenuItem
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.MenuChevron
+import com.openmausbot.companion.ui.kit.ModalBottomSheet
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.RadioButton
+import com.openmausbot.companion.ui.kit.TextButton
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -325,7 +326,7 @@ internal fun RoutineEditorSheet(
                 } else if (availability == null) {
                     IconNote(
                         text = RoutineRules.CLOUD_STATUS_UNAVAILABLE,
-                        icon = Icons.Filled.Warning,
+                        icon = Lucide.TriangleAlert,
                     )
                 }
             }
@@ -386,11 +387,7 @@ internal fun RoutineEditorSheet(
                             ),
                             onClick = { pickingTime = true },
                         )
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
+                        Row(modifier = Modifier.fillMaxWidth()) {
                             RoutineRules.DAY_LETTERS.forEachIndexed { day, letter ->
                                 DayToggle(
                                     letter = letter,
@@ -399,6 +396,7 @@ internal fun RoutineEditorSheet(
                                     onToggle = { on ->
                                         weekdays = if (on) weekdays + day else weekdays - day
                                     },
+                                    modifier = Modifier.weight(1f),
                                 )
                             }
                         }
@@ -429,9 +427,7 @@ internal fun RoutineEditorSheet(
                                         if (intervalUsesCustom) stringResource(R.string.mobile_custom_081ae3fd) else intervalMinutesText,
                                         style = MaterialTheme.typography.bodyLarge,
                                     )
-                                    ExposedDropdownMenuDefaults.TrailingIcon(
-                                        expanded = intervalMenuExpanded,
-                                    )
+                                    MenuChevron(intervalMenuExpanded)
                                 }
                                 DropdownMenu(
                                     expanded = intervalMenuExpanded,
@@ -502,7 +498,7 @@ internal fun RoutineEditorSheet(
                     }
                     RoutineSchedule.Kind.UNKNOWN -> IconNote(
                         text = RoutineRules.UNKNOWN_SCHEDULE_NOTE,
-                        icon = Icons.Filled.Warning,
+                        icon = Lucide.TriangleAlert,
                     )
                 }
             }
@@ -712,7 +708,7 @@ private fun TimeoutPicker(value: Int?, onSelect: (Int?) -> Unit) {
             onValueChange = {},
             readOnly = true,
             label = { Text(stringResource(R.string.mobile_stop_if_still_running_after_45efb175)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            trailingIcon = { MenuChevron(expanded) },
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
@@ -761,7 +757,7 @@ private fun AgentPicker(
             onValueChange = {},
             readOnly = true,
             label = { Text(stringResource(R.string.mobile_agent_5ce2e6f4)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            trailingIcon = { MenuChevron(expanded) },
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth(),
@@ -840,8 +836,8 @@ private fun ValueRow(label: String, value: String, onClick: () -> Unit) {
             .clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontSize = 15.sp, color = secondaryTint, modifier = Modifier.weight(1f))
-        Text(value, fontSize = 15.sp, color = MaterialTheme.colorScheme.primary)
+        Text(label, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Text(value, fontSize = 15.sp, color = secondaryTint)
     }
 }
 
@@ -851,32 +847,41 @@ private fun ValueRow(label: String, value: String, onClick: () -> Unit) {
  * Swift shows. The day's full name is what a screen reader gets.
  */
 @Composable
-private fun DayToggle(letter: String, name: String, on: Boolean, onToggle: (Boolean) -> Unit) {
+private fun DayToggle(letter: String, name: String, on: Boolean, onToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
-            .size(MIN_TOUCH_TARGET)
-            .clip(CircleShape)
-            .background(
-                if (on) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHighest
-                },
-            )
+        modifier = modifier
+            .height(MIN_TOUCH_TARGET)
+            .clip(RoundedCornerShape(12.dp))
             .toggleable(value = on, role = Role.Checkbox, onValueChange = onToggle)
             .semantics { contentDescription = name },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = letter,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (on) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 2.dp)
+                .widthIn(max = 40.dp)
+                .aspectRatio(1f)
+                .clip(CircleShape)
+                .background(
+                    if (on) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = letter,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (on) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
     }
 }
 

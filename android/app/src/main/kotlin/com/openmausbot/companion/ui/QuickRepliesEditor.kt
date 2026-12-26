@@ -12,14 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,8 +26,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.AlertDialog
+import com.openmausbot.companion.ui.kit.FilterChip
+import com.openmausbot.companion.ui.kit.HorizontalDivider
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.core.QuickReply
 import com.openmausbot.companion.storage.ChatPreferences
+import androidx.compose.runtime.CompositionLocalProvider
+import com.openmausbot.companion.ui.kit.ButtonRole
+import com.openmausbot.companion.ui.kit.LocalButtonRole
 
 /**
  * The editor behind Settings → Chat → Quick replies.
@@ -105,15 +106,12 @@ fun QuickRepliesEditor(
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = { adding = true }) { Text(stringResource(R.string.mobile_add_61cc55aa)) }
-                // Discards the list the user built: `Button(role: .destructive)`
-                // in `ios/App/QuickRepliesEditor.swift:97`.
-                TextButton(
-                    onClick = { confirmReset = true },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) { Text(stringResource(R.string.mobile_reset_44c57abd)) }
+                CompositionLocalProvider(LocalButtonRole provides ButtonRole.PLAIN) {
+                    TextButton(onClick = { confirmReset = true }, destructive = true) {
+                        Text(stringResource(R.string.mobile_reset_44c57abd))
+                    }
+                    TextButton(onClick = { adding = true }) { Text(stringResource(R.string.mobile_add_61cc55aa)) }
+                }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.mobile_done_e9b450d1)) }
             }
         },
@@ -151,9 +149,7 @@ fun QuickRepliesEditor(
                         preferences.resetQuickReplies()
                         confirmReset = false
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    destructive = true,
                 ) { Text(stringResource(R.string.mobile_reset_44c57abd)) }
             },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.mobile_cancel_77dfd213)) } },

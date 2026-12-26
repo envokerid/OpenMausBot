@@ -18,15 +18,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +41,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -55,11 +48,15 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.HorizontalDivider
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.Reasoning
 import com.openmausbot.companion.core.TranscriptCard
 import java.util.Locale
 import kotlinx.coroutines.launch
+import com.openmausbot.companion.ui.kit.cardGround
 
 /**
  * The three affordances a transcript grows when the reply is more than prose —
@@ -104,7 +101,7 @@ fun DiffCard(card: TranscriptCard.Diff, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(14.dp))
+            .cardGround()
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -137,14 +134,14 @@ fun DiffCard(card: TranscriptCard.Diff, modifier: Modifier = Modifier) {
                 Text(
                     text = "+${card.additions}",
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = GeistMono,
                     fontWeight = FontWeight.Bold,
                     color = DiffAdded,
                 )
                 Text(
                     text = "-${card.deletions}",
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = GeistMono,
                     fontWeight = FontWeight.Bold,
                     color = DiffRemoved,
                 )
@@ -228,7 +225,7 @@ private fun DiffLine(line: String) {
     Text(
         text = line,
         fontSize = 12.sp,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = GeistMono,
         softWrap = false,
         color = when {
             added -> DiffAdded
@@ -289,7 +286,7 @@ fun DataTableCard(card: TranscriptCard.Table, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(14.dp))
+            .cardGround()
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -362,7 +359,7 @@ private fun DataGrid(
                     // read the column name, not a dotted capital.
                     text = header.uppercase(Locale.ROOT),
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = GeistMono,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     softWrap = false,
@@ -380,7 +377,7 @@ private fun DataGrid(
                         // slide the rest of the row under the wrong heading.
                         text = row.getOrElse(column) { "" },
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = GeistMono,
                         softWrap = false,
                     )
                 }
@@ -534,14 +531,14 @@ fun ThoughtChamber(
                     stringResource(R.string.mobile_steps_count, steps.size)
                 },
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = GeistMono,
                 color = secondaryTint,
             )
             Icon(
                 imageVector = if (expanded) {
-                    Icons.Filled.KeyboardArrowUp
+                    Lucide.ChevronUp
                 } else {
-                    Icons.Filled.KeyboardArrowDown
+                    Lucide.ChevronDown
                 },
                 contentDescription = null,
                 tint = secondaryTint,
@@ -567,7 +564,7 @@ fun ThoughtChamber(
                         Text(
                             text = "${index + 1}.",
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = GeistMono,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -602,9 +599,9 @@ private fun Disclosure(expanded: Boolean, label: String, onToggle: () -> Unit) {
     ) {
         Icon(
             imageVector = if (expanded) {
-                Icons.Filled.KeyboardArrowDown
+                Lucide.ChevronDown
             } else {
-                Icons.AutoMirrored.Filled.KeyboardArrowRight
+                Lucide.ChevronRight
             },
             contentDescription = null,
             tint = secondaryTint,

@@ -19,13 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,11 +36,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.HorizontalDivider
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.OutlinedTextField
 import com.openmausbot.companion.core.AskQuestion
 import com.openmausbot.companion.core.AskQuestionAnswer
 import com.openmausbot.companion.core.Chat
 import com.openmausbot.companion.core.Message
 import kotlinx.coroutines.launch
+import com.openmausbot.companion.ui.kit.cardGround
+import com.openmausbot.companion.ui.kit.CARD_SHAPE
 
 /**
  * The question card: what the bot actually asked, and its own answers.
@@ -149,12 +150,12 @@ internal fun QuestionCardView(chat: Chat, message: Message, haptics: Haptics) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(secondaryTint.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
+            .cardGround()
             .then(
                 if (settled) {
                     Modifier
                 } else {
-                    Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(22.dp))
+                    Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, CARD_SHAPE)
                 },
             )
             .padding(16.dp),
@@ -200,7 +201,7 @@ internal fun QuestionCardView(chat: Chat, message: Message, haptics: Haptics) {
                     ) {
                         if (answersFor(position).isNotEmpty()) {
                             Icon(
-                                imageVector = Icons.Filled.Check,
+                                imageVector = Lucide.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(12.dp),
@@ -228,7 +229,7 @@ internal fun QuestionCardView(chat: Chat, message: Message, haptics: Haptics) {
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Check,
+                    imageVector = Lucide.Check,
                     contentDescription = null,
                     tint = secondaryTint,
                     modifier = Modifier.size(16.dp),
@@ -382,7 +383,7 @@ private fun Marker(checked: Boolean, multi: Boolean) {
         if (!checked) return@Box
         if (multi) {
             Icon(
-                imageVector = Icons.Filled.Check,
+                imageVector = Lucide.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(14.dp),

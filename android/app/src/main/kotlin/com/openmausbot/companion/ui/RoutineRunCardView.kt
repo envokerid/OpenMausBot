@@ -17,14 +17,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,10 +36,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.AlertDialog
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.Message
 import com.openmausbot.companion.core.RoutineRunTone
 import com.openmausbot.companion.core.TurnDigest
+import com.openmausbot.companion.ui.kit.cardGround
 
 /** How many lines of a routine's report show before "Show report". */
 private const val REPORT_LINES = 6
@@ -80,8 +80,7 @@ internal fun RoutineRunCardView(message: Message, openRun: (() -> Unit)?) {
         modifier = Modifier
             .widthIn(max = 520.dp)
             .fillMaxWidth()
-            .background(secondaryTint.copy(alpha = 0.10f), RoundedCornerShape(18.dp))
-            .border(1.dp, secondaryTint.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+            .cardGround()
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -126,7 +125,7 @@ internal fun RoutineRunCardView(message: Message, openRun: (() -> Unit)?) {
                 ) {
                     Text(run.openLabel, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = tint)
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        Lucide.ChevronRight,
                         contentDescription = null,
                         tint = tint,
                         modifier = Modifier.size(16.dp),

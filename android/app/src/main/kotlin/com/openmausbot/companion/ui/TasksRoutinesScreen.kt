@@ -17,26 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +43,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.AlertDialog
+import com.openmausbot.companion.ui.kit.DropdownMenu
+import com.openmausbot.companion.ui.kit.DropdownMenuItem
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.Bot
 import com.openmausbot.companion.core.Chat
@@ -69,6 +58,7 @@ import com.openmausbot.companion.core.RoutineSchedule
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.util.Locale
+import com.openmausbot.companion.ui.kit.GroupTitle
 
 /**
  * Tasks & Routines — the port of `ios/App/TasksRoutinesView.swift`.
@@ -122,14 +112,13 @@ internal fun TasksRoutinesScreen(onBack: () -> Unit, onOpenChat: (Chat) -> Unit)
                 modifier = Modifier.weight(1f),
             )
             ChromeButton(
-                icon = Icons.Filled.Add,
+                icon = Lucide.Plus,
                 contentDescription = stringResource(R.string.mobile_new_routine_32809dc6),
                 onClick = { editor = RoutineEditorTarget.new() },
                 size = 36.dp,
                 glyph = 18.dp,
             )
         }
-        HorizontalDivider()
 
         PullToRefreshBox(
             isRefreshing = refreshing,
@@ -229,7 +218,7 @@ internal fun TasksRoutinesScreen(onBack: () -> Unit, onOpenChat: (Chat) -> Unit)
 
                 item(key = "webhooks") {
                     FormSection(header = "Webhooks", footer = RoutineRules.WEBHOOKS_FOOTER) {
-                        IconNote(text = RoutineRules.WEBHOOKS_LABEL, icon = Icons.Filled.Lock)
+                        IconNote(text = RoutineRules.WEBHOOKS_LABEL, icon = Lucide.Lock)
                     }
                 }
             }
@@ -256,6 +245,7 @@ internal fun TasksRoutinesScreen(onBack: () -> Unit, onOpenChat: (Chat) -> Unit)
             text = { Text(localizedMobileCopy(RoutineRules.DELETE_MESSAGE)) },
             confirmButton = {
                 TextButton(
+                    destructive = true,
                     onClick = {
                         deleting = null
                         scope.launch {
@@ -263,7 +253,7 @@ internal fun TasksRoutinesScreen(onBack: () -> Unit, onOpenChat: (Chat) -> Unit)
                         }
                     },
                 ) {
-                    Text(stringResource(R.string.mobile_delete_routine_0cb076a0), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.mobile_delete_routine_0cb076a0))
                 }
             },
             dismissButton = {
@@ -364,7 +354,7 @@ private fun RoutineRow(
             )
         } else {
             Icon(
-                imageVector = Icons.Filled.Warning,
+                imageVector = Lucide.TriangleAlert,
                 contentDescription = null,
                 tint = secondaryTint,
                 modifier = Modifier.size(42.dp).padding(9.dp),
@@ -375,7 +365,7 @@ private fun RoutineRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Text(routine.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(routine.name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Text(
                 text = localizedRoutineSubtitle(routine, bot?.name),
                 fontSize = 12.sp,
@@ -396,7 +386,7 @@ private fun RoutineRow(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Filled.CheckCircle,
+                    imageVector = Lucide.CircleCheck,
                     contentDescription = it.label,
                     tint = secondaryTint,
                     modifier = Modifier.size(20.dp),
@@ -406,7 +396,7 @@ private fun RoutineRow(
 
         Box {
             ChromeButton(
-                icon = Icons.Filled.MoreVert,
+                icon = Lucide.Ellipsis,
                 contentDescription = stringResource(R.string.mobile_actions_for_routine_name_767f1549, routine.name),
                 onClick = { menuOpen = true },
                 size = 36.dp,
@@ -488,9 +478,9 @@ private fun RoutineRunRow(
             )
             Icon(
                 imageVector = if (expanded) {
-                    Icons.Filled.KeyboardArrowUp
+                    Lucide.ChevronUp
                 } else {
-                    Icons.Filled.KeyboardArrowDown
+                    Lucide.ChevronDown
                 },
                 contentDescription = null,
                 tint = secondaryTint,
@@ -526,7 +516,7 @@ private fun RoutineRunRow(
                 NotificationTarget.from(run.botId, run.threadId)?.let { target ->
                     ActionRow(
                         text = "Open thread",
-                        icon = Icons.AutoMirrored.Filled.ExitToApp,
+                        icon = Lucide.LogOut,
                         onClick = { onOpenTask(target) },
                     )
                 }
@@ -540,13 +530,13 @@ internal fun RunStatusIcon(status: RoutineRules.RunStatus, tint: Color) {
     val size = Modifier.size(20.dp)
     when (status) {
         RoutineRules.RunStatus.RUNNING -> Icon(
-            imageVector = Icons.Filled.PlayArrow,
+            imageVector = Lucide.Play,
             contentDescription = null,
             tint = tint,
             modifier = size,
         )
         RoutineRules.RunStatus.COMPLETED -> Icon(
-            imageVector = Icons.Filled.CheckCircle,
+            imageVector = Lucide.CircleCheck,
             contentDescription = null,
             tint = tint,
             modifier = size,
@@ -558,13 +548,13 @@ internal fun RunStatusIcon(status: RoutineRules.RunStatus, tint: Color) {
             modifier = size,
         )
         RoutineRules.RunStatus.FAILED -> Icon(
-            imageVector = Icons.Filled.Warning,
+            imageVector = Lucide.TriangleAlert,
             contentDescription = null,
             tint = tint,
             modifier = size,
         )
         RoutineRules.RunStatus.CANCELLED -> Icon(
-            imageVector = Icons.Filled.Clear,
+            imageVector = Lucide.X,
             contentDescription = null,
             tint = tint,
             modifier = size,
@@ -580,12 +570,12 @@ internal fun RunStatusIcon(status: RoutineRules.RunStatus, tint: Color) {
 
 /**
  * SwiftUI's `.green` / `.orange` / `.red` / `.secondary`, in this app's palette:
- * the accent is already the mascot green, the mascot orange is the one this
- * theme does not name, and `error` is the red every other screen uses.
+ * `tertiary` is the skin's success ink, the mascot orange is the one this theme
+ * does not name, and `error` is the red every other screen uses.
  */
 @Composable
 internal fun runStatusTint(status: RoutineRules.RunStatus): Color = when (status) {
-    RoutineRules.RunStatus.COMPLETED -> MaterialTheme.colorScheme.primary
+    RoutineRules.RunStatus.COMPLETED -> MaterialTheme.colorScheme.tertiary
     RoutineRules.RunStatus.WAITING -> attentionTint
     RoutineRules.RunStatus.FAILED -> MaterialTheme.colorScheme.error
     else -> secondaryTint
@@ -596,18 +586,7 @@ internal val attentionTint: Color = Color(MausPalette.argb("orange"))
 
 @Composable
 internal fun SectionHeading(text: String) {
-    Column(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(
-            text = localizedMobileCopy(text).uppercase(),
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = secondaryTint,
-        )
-        HorizontalDivider()
-    }
+    GroupTitle(localizedMobileCopy(text), Modifier.padding(horizontal = 32.dp))
 }
 
 /** `ContentUnavailableView`, inside a section rather than filling the screen. */

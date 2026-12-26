@@ -22,10 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.AssistChip
+import com.openmausbot.companion.ui.kit.Lucide
 
 /**
  * The slash-command HUD and the predictive chips — the port of
@@ -82,13 +80,13 @@ fun CommandSkillHud(
             Text(
                 text = stringResource(R.string.mobile_slash_commands_e7bb82f3),
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 color = secondaryTint,
                 modifier = Modifier.weight(1f),
             )
             TouchTarget(onClick = onClose, contentDescription = stringResource(R.string.mobile_close_slash_commands_5ff49abb)) {
                 Icon(
-                    imageVector = Icons.Filled.Close,
+                    imageVector = Lucide.X,
                     contentDescription = null,
                     tint = secondaryTint,
                     modifier = Modifier.size(18.dp),
@@ -138,7 +136,7 @@ private fun CommandCard(command: SlashCommand, onSelect: () -> Unit) {
             Text(
                 text = command.title,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -195,7 +193,6 @@ fun PredictiveChipsRow(
                 leadingIcon = chip.icon?.let { icon ->
                     { Text(quickReplyGlyph(icon), fontSize = 13.sp) }
                 },
-                border = AssistChipDefaults.assistChipBorder(enabled = true),
             )
         }
         Spacer(Modifier.width(4.dp))

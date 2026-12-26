@@ -18,14 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,6 +37,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.ModalBottomSheet
+import com.openmausbot.companion.ui.kit.OutlinedTextField
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.core.Bot
 import com.openmausbot.companion.core.CompanionState
 import com.openmausbot.companion.core.Room
@@ -127,10 +126,9 @@ internal fun NewGroupSheet(onCreated: (Room) -> Unit, onDismiss: () -> Unit) {
 
             Text(
                 text = stringResource(R.string.mobile_bots_4ca88ea4),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = secondaryTint,
-                modifier = Modifier.padding(horizontal = 20.dp),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
             )
 
             LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
@@ -168,8 +166,8 @@ internal fun BotPickRow(bot: Bot, selected: Boolean, onToggle: () -> Unit) {
         ) {
             Text(
                 text = bot.name,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -188,7 +186,7 @@ internal fun BotPickRow(bot: Bot, selected: Boolean, onToggle: () -> Unit) {
         // the same tick and empty ring iOS draws.
         if (selected) {
             Icon(
-                imageVector = Icons.Filled.CheckCircle,
+                imageVector = Lucide.CircleCheck,
                 contentDescription = null,
                 tint = Color(MausPalette.argb(bot.color)),
                 modifier = Modifier.size(22.dp),
@@ -197,7 +195,7 @@ internal fun BotPickRow(bot: Bot, selected: Boolean, onToggle: () -> Unit) {
             Box(
                 Modifier
                     .size(22.dp)
-                    .border(2.dp, secondaryTint.copy(alpha = 0.4f), CircleShape),
+                    .border(1.5.dp, secondaryTint.copy(alpha = 0.4f), CircleShape),
             )
         }
     }

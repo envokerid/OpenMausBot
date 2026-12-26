@@ -12,13 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,14 +31,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Button
+import com.openmausbot.companion.ui.kit.CircularProgressIndicator
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.core.ClaudeUpdateResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.openmausbot.companion.ui.kit.cardGround
 
 private const val UPDATE_COMMAND = "claude update"
 private const val UPDATE_CLIP_LABEL = "Claude Code update command"
@@ -93,7 +92,7 @@ fun ClaudeUpdateCard(messageId: String, instanceId: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(secondaryTint.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
+            .cardGround()
             .padding(16.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -134,7 +133,7 @@ fun ClaudeUpdateCard(messageId: String, instanceId: String) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val green = Color(MausPalette.argb("green"))
-                Icon(Icons.Filled.Check, contentDescription = null, tint = green, modifier = Modifier.size(16.dp))
+                Icon(Lucide.Check, contentDescription = null, tint = green, modifier = Modifier.size(16.dp))
                 Text(
                     stringResource(R.string.mobile_claude_update_updated, current.version),
                     fontSize = 15.sp,
@@ -159,7 +158,7 @@ fun ClaudeUpdateCard(messageId: String, instanceId: String) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SelectionContainer(modifier = Modifier.weight(1f)) {
-                        Text(UPDATE_COMMAND, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
+                        Text(UPDATE_COMMAND, fontSize = 14.sp, fontFamily = GeistMono)
                     }
                     TextButton(
                         onClick = {

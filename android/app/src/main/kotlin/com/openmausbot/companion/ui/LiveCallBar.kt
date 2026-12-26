@@ -10,16 +10,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,6 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openmausbot.companion.ui.kit.Lucide
+import com.openmausbot.companion.ui.kit.TextButton
 import com.openmausbot.companion.R
 import com.openmausbot.companion.audio.LiveCallPhase
 import com.openmausbot.companion.audio.MicrophoneAccess
@@ -115,7 +112,7 @@ private fun LocalBar(model: LiveCallBarModel.Local, actions: LiveCallBarActions,
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BarTitle(text = model.title, tint = LIVE_GREEN, maxLines = 1, modifier = Modifier.weight(1f), clock = model.clock)
-                BarIcon(contentDescription = localizedMobileCopy("Live call settings"), onClick = actions.onSettings, icon = Icons.Filled.Settings)
+                BarIcon(contentDescription = localizedMobileCopy("Live call settings"), onClick = actions.onSettings, icon = Lucide.Settings)
                 BarIcon(
                     contentDescription = localizedMobileCopy(if (model.muted) "Unmute" else "Mute"),
                     onClick = { actions.onMute(!model.muted) },
@@ -163,7 +160,7 @@ private fun BarTitle(text: String, tint: Color, maxLines: Int, modifier: Modifie
             modifier = Modifier.height(with(LocalDensity.current) { TITLE_LINE_HEIGHT.toDp() }),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(imageVector = Icons.Filled.Call, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+            Icon(imageVector = Lucide.Phone, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
         }
         if (clock != null) {
             NameAndClock(title = localizedMobileCopy(text), clock = clock, modifier = Modifier.padding(start = 8.dp))
@@ -232,7 +229,7 @@ private fun EndedRow(notice: String, canRetry: Boolean, actions: LiveCallBarActi
             BarTitle(text = notice, tint = MaterialTheme.colorScheme.error, maxLines = NOTICE_MAX_LINES)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (canRetry) TextButton(onClick = actions.onRetry) { Text(localizedMobileCopy("Try again")) }
-                BarIcon(contentDescription = localizedMobileCopy("Dismiss"), onClick = actions.onDismiss, icon = Icons.Filled.Close)
+                BarIcon(contentDescription = localizedMobileCopy("Dismiss"), onClick = actions.onDismiss, icon = Lucide.X)
             }
         },
     ) { (title, buttons), constraints ->
@@ -279,7 +276,7 @@ private fun RemoteBar(model: LiveCallBarModel.Remote, onHangUp: () -> Unit, modi
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BarTitle(text = model.title, tint = LIVE_GREEN, maxLines = 1, modifier = Modifier.weight(1f), clock = model.clock)
-            TextButton(onClick = onHangUp) { Text(localizedMobileCopy("Hang up"), color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onHangUp, destructive = true) { Text(localizedMobileCopy("Hang up")) }
         }
         Text(
             text = localizedMobileCopy(model.device),
